@@ -44,6 +44,20 @@ In the above example, `href` is represented by and `$body['id']` is assigned to 
 }
 ```
 
+### Link header {#link-header}
+
+A link whose rel is `prefetch`, `canonical`, `next`, `prev`, `first` or `last` is also output in the RFC 8288 `Link` header when `onGet()` returns 200 (bear/resource 1.35+).
+
+```php?start_inline
+#[Link(rel: 'next', href: '/articles?page={next}')]
+#[Link(rel: 'prefetch', href: '/article/{top_id}')]
+public function onGet(int $page = 1): static
+```
+
+```
+Link: </articles?page=2>; rel="next", </article/43>; rel="prefetch"
+```
+
 
 ## Internal links
 
