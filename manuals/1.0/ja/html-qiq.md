@@ -53,10 +53,10 @@ $context = 'cli-html-app';
 Indexリソースのテンプレートを`var/qiq/template/Page/Index.php`に用意します：
 
 ```
-{% raw %}<h1>{{h $this->greeting }}</h1>{% endraw %}
+{% raw %}<h1>{{h $greeting }}</h1>{% endraw %}
 ```
 
-ResourceObjectの`$body`がテンプレートに`$this`としてアサインされます：
+ResourceObjectの`$body`の値が、キーを名前とする変数としてテンプレートにアサインされます：
 
 ```bash
 php bin/page.php get /
@@ -65,6 +65,26 @@ content-type: text/html; charset=utf-8
 
 <h1>Hello BEAR.Sunday</h1>
 ```
+
+### リンク {#links}
+
+`#[Link]`で宣言したリンクは、テンプレートで`$_link`として使えます（BEAR.QiqModule 2.2以降）。`href`と`title`はHALの`_links`と同じ文字列です。
+
+```php
+#[Link(rel: 'next', href: '/articles{?page}', title: '次へ')]
+public function onGet(int $page = 1): static
+{
+    $this->body['page'] = $page + 1;
+
+    return $this;
+}
+```
+
+```
+{% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
+```
+
+宣言していないrelを読むと`LinkException`になります。
 
 ## カスタムヘルパー
 
