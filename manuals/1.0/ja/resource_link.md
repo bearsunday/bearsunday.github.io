@@ -43,6 +43,24 @@ permalink: /manuals/1.0/ja/resource_link.html
 }
 ```
 
+### Linkヘッダー {#link-header}
+
+relが`prefetch`・`canonical`・`next`・`prev`・`first`・`last`のリンクは、`onGet()`が200を返すとき、RFC 8288の`Link`ヘッダーにも出力されます（bear/resource 1.35以降）。
+
+```php
+#[Link(rel: 'next', href: '/articles?page={next}')]
+#[Link(rel: 'prefetch', href: '/article/{top_id}')]
+public function onGet(int $page = 1): static
+```
+
+```
+Link: </articles?page=2>; rel="next", </article/43>; rel="prefetch"
+```
+
+出力するのはGETのリンクのうち、hrefの変数がすべてbodyにあり、展開したhrefが`/`で始まるパスか`http(s)://`のURLになるものだけです。`prefetch`は5件までです。ほかのrelのリンクはHALの`_links`には出ますが、`Link`ヘッダーには出ません。
+
+開発時に、すべてのrelを`Link`ヘッダーに出してHTMLと照合するには、BEAR.DevToolsの`BEAR\Dev\Html\LinkHeaderModule`を使います。`BEAR\Resource\Module\LinkHeaderModule`とは別のモジュールです。
+
 ## 内部リンク
 
 リソースは別のリソースを埋め込めます。`#[Embed]`の`src`でリソースを指定します。内部リンクされたリソースも他のリソースを内部リンクしているかもしれません。その場合また内部リンクのリソースが必要で、それが再帰的に繰り返され**リソースグラフ**が得られます。

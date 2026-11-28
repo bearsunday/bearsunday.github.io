@@ -44,6 +44,24 @@ In the above example, `href` is represented by and `$body['id']` is assigned to 
 }
 ```
 
+### Link header {#link-header}
+
+A link whose rel is `prefetch`, `canonical`, `next`, `prev`, `first` or `last` is also output in the RFC 8288 `Link` header when `onGet()` returns 200 (bear/resource 1.35+).
+
+```php?start_inline
+#[Link(rel: 'next', href: '/articles?page={next}')]
+#[Link(rel: 'prefetch', href: '/article/{top_id}')]
+public function onGet(int $page = 1): static
+```
+
+```
+Link: </articles?page=2>; rel="next", </article/43>; rel="prefetch"
+```
+
+Only a GET link is output, and only when every variable of its href is in the body and the expanded href is a path starting with `/` or an `http(s)://` URL. At most five `prefetch` links are output. A link with any other rel appears in HAL `_links` but not in the `Link` header.
+
+To output every rel in the `Link` header during development and check it against the HTML, use `BEAR\Dev\Html\LinkHeaderModule` of BEAR.DevTools. It is a different module from `BEAR\Resource\Module\LinkHeaderModule`.
+
 
 ## Internal links
 
