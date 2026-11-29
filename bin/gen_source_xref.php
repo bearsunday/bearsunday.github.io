@@ -78,10 +78,30 @@ function scan(string $repo, string $branch, string $checkout): array
     return $xref;
 }
 
+/** @return array<string, true> the id attributes of the page's elements */
+function ids(string $html): array
+{
+    $doc = new DOMDocument();
+    $useInternalErrors = libxml_use_internal_errors(true); // HTML5 elements are unknown to libxml
+    $doc->loadHTML($html);
+    libxml_clear_errors();
+    libxml_use_internal_errors($useInternalErrors);
+
+    $ids = [];
+    foreach ((new DOMXPath($doc))->query('//*[@id]') ?: [] as $element) {
+        if ($element instanceof DOMElement) {
+            $ids[$element->getAttribute('id')] = true;
+        }
+    }
+
+    return $ids;
+}
+
 /** @param array<string, list<string>> $xref */
 function check(array $xref): int
 {
     $missing = 0;
+    $pageIds = [];
     foreach ($xref as $source => $manuals) {
         foreach ($manuals as $manual) {
             [$page, $anchor] = explode('#', substr($manual, strlen('https://bearsunday.github.io/')), 2);
@@ -92,7 +112,8 @@ function check(array $xref): int
                 return 2;
             }
 
-            if (! preg_match('~\sid\s*=\s*(["\'])' . preg_quote($anchor, '~') . '\1~', (string) file_get_contents($html))) {
+            $pageIds[$page] ??= ids((string) file_get_contents($html));
+            if (! isset($pageIds[$page][$anchor])) {
                 fwrite(STDERR, "{$manual}: no such anchor (from {$source})\n");
                 $missing++;
             }
