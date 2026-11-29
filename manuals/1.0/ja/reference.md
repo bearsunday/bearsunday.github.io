@@ -23,8 +23,6 @@ permalink: /manuals/1.0/ja/reference.html
 | `#[JsonSchema(key: string $key = null, schema: string $schema = null, params: string $params = null)]` | リソースの入力/出力のJSONスキーマを指定するアトリビュート。`$key`はスキーマのキー、`$schema`はスキーマファイル名、`$params`はパラメータのスキーマファイル名。 |
 | `#[Link(rel: string $rel, href: string $href, method: string $method = null)]` | リソース間のリンクを指定するアトリビュート。`$rel`はリレーション名、`$href`はリンク先のURI、`$method`はHTTPメソッド。 |
 | `#[Named(string $name)]` | 名前付きバインディングを指定するアトリビュート。`$name`はバインディングの名前。 |
-| `#[OnFailure(string $name = null)]` | バリデーション失敗時のメソッドを指定するアトリビュート。`$name`はバリデーションの名前。 |
-| `#[OnValidate(string $name = null)]` | バリデーションメソッドを指定するアトリビュート。`$name`はバリデーションの名前。 |
 | `#[Produces(array $mediaTypes)]` | リソースの出力メディアタイプを指定するアトリビュート。`$mediaTypes`は出力可能なメディアタイプの配列。 |
 | `#[QueryParam(string $name)]` | クエリパラメータを受け取るためのアトリビュート。`$name`はクエリパラメータの名前。 |
 | `#[RefreshCache]` | キャッシュのリフレッシュを指定するアトリビュート。 |
@@ -34,7 +32,6 @@ permalink: /manuals/1.0/ja/reference.html
 | `#[Ssr(app: string $appName, state: array $state = [], metas: array $metas = [])]` | サーバーサイドレンダリングを指定するアトリビュート。`$appName`はJSアプリケーション名、`$state`はアプリケーションの状態、`$metas`はメタ情報の配列。 |
 | `#[Transactional(array $props = ['pdo'])]` | メソッドをトランザクション内で実行することを指定するアトリビュート。`$props`はトランザクションを適用するプロパティの配列。 |
 | `#[UploadFiles]` | アップロードされたファイルを受け取るためのアトリビュート。 |
-| `#[Valid(form: string $form = null, onFailure: string $onFailure = null)]` | リクエストの検証を行うことを指定するアトリビュート。`$form`はフォームクラス名、`$onFailure`は検証失敗時のメソッド名。 |
 
 ## モジュール
 
@@ -64,4 +61,3 @@ permalink: /manuals/1.0/ja/reference.html
 | `SpyModule` | メソッドの呼び出しを記録するためのモジュール。 |
 | `SsrModule` | サーバーサイドレンダリング用のモジュール。 |
 | `TwigModule` | Twigテンプレートエンジン用のモジュール。 |
-| `ValidationModule` | バリデーション用のモジュール。 |
