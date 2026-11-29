@@ -52,10 +52,10 @@ $context = 'cli-html-app';
 Prepare the template for the Index resource in `var/qiq/template/Page/Index.php`.
 
 ```
-{% raw %}<h1>{{h $this->greeting }}</h1>{% endraw %}
+{% raw %}<h1>{{h $greeting }}</h1>{% endraw %}
 ```
 
-The `$body` of the ResourceObject will be assigned to the template as `$this`.
+Each value of the ResourceObject's `$body` is assigned to the template as a variable named by its key.
 
 ```bash
 php bin/page.php get /
@@ -64,6 +64,26 @@ content-type: text/html; charset=utf-8
 
 <h1>Hello BEAR.Sunday</h1>
 ```
+
+### Links {#links}
+
+A link declared with `#[Link]` is available in the template as `$_link` (BEAR.QiqModule 2.2+). Its `href` and `title` are the strings HAL `_links` carries.
+
+```php?start_inline
+#[Link(rel: 'next', href: '/articles{?page}', title: 'Next')]
+public function onGet(int $page = 1): static
+{
+    $this->body['page'] = $page + 1;
+
+    return $this;
+}
+```
+
+```
+{% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
+```
+
+Reading a rel that is not declared throws `LinkException`.
 
 ## Custom helper
 
