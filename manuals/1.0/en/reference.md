@@ -61,3 +61,4 @@ permalink: /manuals/1.0/en/reference.html
 | `SpyModule` | A module for recording method calls. |
 | `SsrModule` | A module for server-side rendering. |
 | `TwigModule` | A module for the Twig template engine. |
+| `ValidationModule` | A module for validation. |

@@ -61,3 +61,4 @@ permalink: /manuals/1.0/ja/reference.html
 | `SpyModule` | メソッドの呼び出しを記録するためのモジュール。 |
 | `SsrModule` | サーバーサイドレンダリング用のモジュール。 |
 | `TwigModule` | Twigテンプレートエンジン用のモジュール。 |
+| `ValidationModule` | バリデーション用のモジュール。 |
