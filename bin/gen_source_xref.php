@@ -81,6 +81,10 @@ function scan(string $repo, string $branch, string $checkout): array
 /** @return array<string, true> the id attributes of the page's elements */
 function ids(string $html): array
 {
+    if ($html === '') {
+        return [];
+    }
+
     $doc = new DOMDocument();
     $useInternalErrors = libxml_use_internal_errors(true); // HTML5 elements are unknown to libxml
     $doc->loadHTML($html);
@@ -140,8 +144,8 @@ if ($args === []) {
 
 $xref = loadXref();
 foreach ($args as $arg) {
-    if (! preg_match('~^([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@([^=]+)=(.+)$~', $arg, $m)) {
-        fwrite(STDERR, "{$arg}: expected owner/repo@branch=/path/to/checkout\n");
+    if (! preg_match('~^([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+)@([^=/]+)=(.+)$~', $arg, $m)) {
+        fwrite(STDERR, "{$arg}: expected owner/repo@branch=/path/to/checkout, a branch without /\n");
         exit(2);
     }
 
@@ -157,7 +161,12 @@ if (! is_dir(dirname(XREF_FILE))) {
 }
 
 $json = json_encode(['$schema' => SCHEMA_URL] + $xref, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
-if (file_put_contents(XREF_FILE, $json) !== strlen($json)) {
+$tmp = XREF_FILE . '.tmp';
+if (file_put_contents($tmp, $json) !== strlen($json) || ! rename($tmp, XREF_FILE)) {
+    if (is_file($tmp)) {
+        unlink($tmp);
+    }
+
     fwrite(STDERR, XREF_FILE . ": not written\n");
     exit(1);
 }
