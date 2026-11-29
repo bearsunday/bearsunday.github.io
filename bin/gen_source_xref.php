@@ -57,8 +57,12 @@ function scan(string $repo, string $branch, string $checkout): array
                 continue;
             }
 
-            $code = (string) file_get_contents($file->getPathname());
-            if (preg_match('~/\*\*(?:(?!\*/).)*@deprecated(?:(?!\*/).)*\*/\s*(?:#\[[^\n]*\]\s*)*(?:(?:final|abstract|readonly)\s+)*(?:class|interface|trait|enum)\s~s', $code)) {
+            $code = file_get_contents($file->getPathname());
+            if ($code === false) {
+                throw new RuntimeException("{$file->getPathname()}: unreadable");
+            }
+
+            if (preg_match('~/\*\*(?:(?!\*/).)*@deprecated(?:(?!\*/).)*\*/\s*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*)*(?:(?:final|abstract|readonly)\s+)*(?:class|interface|trait|enum)\s~s', $code)) {
                 continue;
             }
 
@@ -88,7 +92,7 @@ function check(array $xref): int
                 return 2;
             }
 
-            if (! str_contains((string) file_get_contents($html), 'id="' . $anchor . '"')) {
+            if (! preg_match('~\sid\s*=\s*(["\'])' . preg_quote($anchor, '~') . '\1~', (string) file_get_contents($html))) {
                 fwrite(STDERR, "{$manual}: no such anchor (from {$source})\n");
                 $missing++;
             }
@@ -100,6 +104,11 @@ function check(array $xref): int
 
 $args = array_slice($argv, 1);
 if ($args === ['--check']) {
+    if (! is_file(XREF_FILE)) {
+        fwrite(STDERR, XREF_FILE . ": not found\n");
+        exit(2);
+    }
+
     exit(check(loadXref()));
 }
 
@@ -126,5 +135,10 @@ if (! is_dir(dirname(XREF_FILE))) {
     mkdir(dirname(XREF_FILE));
 }
 
-file_put_contents(XREF_FILE, json_encode(['$schema' => SCHEMA_URL] + $xref, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n");
+$json = json_encode(['$schema' => SCHEMA_URL] + $xref, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR) . "\n";
+if (file_put_contents(XREF_FILE, $json) !== strlen($json)) {
+    fwrite(STDERR, XREF_FILE . ": not written\n");
+    exit(1);
+}
+
 echo count($xref), " source files in ", XREF_FILE, "\n";
