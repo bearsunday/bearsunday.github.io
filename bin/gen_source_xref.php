@@ -62,7 +62,7 @@ function scan(string $repo, string $branch, string $checkout): array
                 throw new RuntimeException("{$file->getPathname()}: unreadable");
             }
 
-            if (preg_match('~/\*\*(?:(?!\*/).)*@deprecated(?:(?!\*/).)*\*/\s*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*)*(?:(?:final|abstract|readonly)\s+)*(?:class|interface|trait|enum)\s~s', $code)) {
+            if (preg_match('~/\*\*(?:(?:(?!\*/).)*?\n\s*\*)?\s*@deprecated\b(?:(?!\*/).)*\*/\s*(?:#\[(?:[^\[\]]|\[[^\[\]]*\])*\]\s*)*(?:(?:final|abstract|readonly)\s+)*(?:class|interface|trait|enum)\s~s', $code)) {
                 continue;
             }
 
