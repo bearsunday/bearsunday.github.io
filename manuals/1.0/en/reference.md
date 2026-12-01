@@ -23,8 +23,6 @@ permalink: /manuals/1.0/en/reference.html
 | `#[JsonSchema(key: string $key = null, schema: string $schema = null, params: string $params = null)]` | An attribute to specify the JSON schema for input/output of a resource. `$key` is the schema key, `$schema` is the schema file name, `$params` is the schema file name for parameters. |
 | `#[Link(rel: string $rel, href: string $href, method: string $method = null)]` | An attribute to indicate links between resources. `$rel` is the relation name, `$href` is the URI of the linked resource, `$method` is the HTTP method. |
 | `#[Named(string $name)]` | An attribute to indicate named binding. `$name` is the binding name. |
-| `#[OnFailure(string $name = null)]` | An attribute to specify a method for validation failure. `$name` is the name of the validation. |
-| `#[OnValidate(string $name = null)]` | An attribute to specify a validation method. `$name` is the name of the validation. |
 | `#[Produces(array $mediaTypes)]` | An attribute to specify the output media types of a resource. `$mediaTypes` is an array of producible media types. |
 | `#[QueryParam(string $name)]` | An attribute to receive query parameters. `$name` is the name of the query parameter. |
 | `#[RefreshCache]` | An attribute to indicate cache refresh. |
@@ -34,7 +32,6 @@ permalink: /manuals/1.0/en/reference.html
 | `#[Ssr(app: string $appName, state: array $state = [], metas: array $metas = [])]` | An attribute to indicate server-side rendering. `$appName` is the name of the JS application, `$state` is the state of the application, `$metas` is an array of meta information. |
 | `#[Transactional(array $props = ['pdo'])]` | An attribute to indicate that a method will be executed within a transaction. `$props` is an array of properties to which the transaction will be applied. |
 | `#[UploadFiles]` | An attribute to receive uploaded files. |
-| `#[Valid(form: string $form = null, onFailure: string $onFailure = null)]` | An attribute to indicate request validation. `$form` is the form class name, `$onFailure` is the method name for validation failure. |
 
 ## Modules
 
