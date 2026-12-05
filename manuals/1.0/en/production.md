@@ -66,7 +66,7 @@ The local cache is used for what does not change after deployment, such as annot
 
 ### Distributed Cache
 
-Resource states are stored here. To provide services with two or more web servers, a distributed cache configuration is required. Modules for each of the popular [memcached](https://www.php.net/manual/en/book.memcached.php) and [Redis](https://redis.io) cache engines are provided.
+Resource states are stored here. To provide services with two or more web servers, a shared storage configuration is required. Modules for [memcached](https://www.php.net/manual/en/book.memcached.php), [Redis](https://redis.io), and PDO (MySQL, PostgreSQL, SQLite) are provided.
 
 #### Memcached
 
@@ -78,18 +78,37 @@ $this->install(new StorageMemcachedModule($memcachedServers));
 
 #### Redis
 
-```php
-$redisServer = 'localhost:6379'; // {host}:{port}
-$this->install(new StorageRedisModule($redisServer));
-```
-
-To use authentication, TLS, Sentinel, Cluster, and so on, use `StorageRedisDsnModule`, which takes the connection as a DSN. See [Redis DSN](redis-dsn.html) for the format.
+Use `StorageRedisEnvModule` to read the Redis DSN from an environment variable at runtime via `Ray\Di\EnvProvider` so credentials are never compiled into DI scripts. See [Redis DSN](redis-dsn.html) for the DSN format (authentication, TLS, Sentinel, Cluster) and connection options.
 
 ```php
-$this->install(new StorageRedisDsnModule('redis://localhost:6379'));
+use BEAR\QueryRepository\StorageRedisEnvModule;
+
+$this->override(new StorageRedisEnvModule('REDIS_DSN'));
 ```
 
-In addition to simply updating the cache by TTL for storing resource states, it is also possible to operate (CQRS) as a persistent storage that does not disappear after the TTL time. In that case, you need to perform persistent processing with `Redis` or prepare your own storage adapter for other KVS such as Cassandra.
+`StorageRedisEnvModule` connects lazily on first use, compresses values with deflate by default, and saves every key (tags included) with a lifetime so Redis evicts old entries cleanly under `maxmemory-policy volatile-lru` or `allkeys-lru` without needing `prune()`. (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.)
+
+#### PDO (Persistent Read Model)
+
+`QueryRepository` treats cached resources as a persistent read model that stays valid until a command invalidates it. When you want to keep long-tail content on disk without RAM eviction pressure, use `StoragePdoModule` (backed by Symfony 8.2's `PdoTagAwareAdapter`; requires `ext-pdo` and `symfony/cache ^8.2`). Reads are a single primary-key `SELECT` and tag invalidations physically delete rows from `cache_items`.
+
+```php
+use BEAR\QueryRepository\StoragePdoModule;
+
+$this->override(new StoragePdoModule(
+    dsnEnv: 'CACHE_PDO_DSN',
+    usernameEnv: 'CACHE_PDO_USER',
+    passwordEnv: 'CACHE_PDO_PASS',
+));
+```
+
+* DSN and optional credentials are read from environment variables at runtime via `Ray\Di\EnvProvider`, and values are compressed with deflate by default.
+* `$defaultLifetime` defaults to `8_640_000` seconds (100 days) so entries saved without a TTL remain eligible for pruning; pass `defaultLifetime: 0` explicitly for no expiry when the URL space is bounded.
+* Tables (`cache_items` and `cache_tags`) are created on first save if the database user has `CREATE TABLE` permission; otherwise create them ahead of time.
+* Schedule periodic `prune()` calls to reclaim orphaned `cache_tags` rows left after `invalidateTags()`. When rotating namespaces with `CacheVersionModule`, run `prune()` on a `PdoTagAwareAdapter` instance configured with an empty namespace (`''`) and the same table options so retired namespaces are also cleaned.
+* Use a shared database (MySQL or PostgreSQL) when running two or more web servers; SQLite is for single-host setups only.
+
+Choose **Redis** for a fast, eviction-managed RAM cache with no `prune()` maintenance, or **PDO** for a disk-backed persistent read model that holds long-tail entries across CDN evictions and direct traffic.
 
 ### Specifying Cache Time
 
@@ -247,7 +266,7 @@ The stubs in `.compile.php` replaced the real classes for the whole compile proc
 
 What the compile needs instead:
 
-* **The object graph built at boot must build without stubs.** The compile builds `AppInterface` and its dependencies, as every boot does. A constructor or provider in that graph must not connect to a database, a cache or an external service, nor read request state such as authentication: connect on first use instead. For `StorageRedisDsnModule`, either compile where Redis is reachable, or pass `['lazy' => true]`; with `lazy` a wrong Redis host is no longer noticed at compile.
+* **The object graph built at boot must build without stubs.** The compile builds `AppInterface` and its dependencies, as every boot does. A constructor or provider in that graph must not connect to a database, a cache or an external service, nor read request state such as authentication: connect on first use instead. `StorageRedisEnvModule` and `StoragePdoModule` both resolve their DSN from environment variables at runtime and connect lazily on first use, so compiling needs neither a reachable store nor baked-in credentials.
 * **Request-time code needs no stubs.** To record `preload.php` and `autoload.php` the compile runs `GET /` twice against the real services, so whatever that page writes or sends happens at compile, twice. A failure while the request runs does not stop the compile; it is reported on STDERR as `get <uri> failed while recording preload.php: <exception>: <first line of its message>`, and `preload.php` lacks what the rest of that request loads. A missing page at `/` is not reported. Compile where the page can run to get a full `preload.php`.
 * **Values a module reads in `configure()` are baked in** with the compile machine's values. They can no longer be faked in `.compile.php`: compile with the real values, or read them at runtime through a provider binding.
 
