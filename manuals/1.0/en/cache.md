@@ -198,11 +198,15 @@ class BlogPosting extends ResourceObject
 
 ### Default TTL value
 
-For event-driven content, changes to the content must be reflected in the cache immediately. The default TTL therefore depends on which CDN module is installed: it is indefinite (one year) if the CDN supports tag-based cache invalidation, and 10 seconds if it does not.
+For event-driven content, changes to the content must be reflected in the cache immediately. Whether a CDN can operate with long edge TTLs depends not only on purge propagation speed, but also on **purge API throttling and concurrency limits**:
 
-The expected cache reflection time is immediate for Fastly, a few seconds for Akamai, and 10 seconds for others.
+| Topology | Edge invalidation model | Origin (`QueryRepository`) role |
+|---|---|---|
+| **EDC CDN** (Fastly; Cloudflare Enterprise / low-write Pro–Business) | Event-driven tag purge per command + long `s-maxage` (default 1 year) | Serves misses and long-tail evictions from `StoragePdoModule` or `StorageRedisEnvModule` |
+| **Conventional CDN** (CloudFront, Cloudflare Free, or high-write Akamai / Cloud CDN) | Purge rate limits / quotas make short `s-maxage` + TTL revalidation (`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`) the safe default | Persistent read model (`StoragePdoModule` or `StorageRedisEnvModule`) + origin `304 Not Modified` |
+| **No CDN** | Browser talks directly to the origin | Persistent read model (`StoragePdoModule` or `StorageRedisEnvModule`) + origin `304 Not Modified` |
 
-To customize it, bind it by implementing `CdnCacheControlHeaderSetterInterface` with reference to `CdnCacheControlHeader`.
+To customize the CDN cache-control header, bind your own implementation of `CdnCacheControlHeaderSetterInterface` referencing `CdnCacheControlHeaderSetter`.
 
 ## Cache invalidation
 
@@ -301,18 +305,18 @@ In the above case, this cache will be invalidated for both server-side and CDN w
 
 ## Configuration
 
-### Redis Marshaller
+### Storage Marshaller (Redis / PDO)
 
-The Redis cache adapter allows you to configure data compression and serialization methods.
+Both `StorageRedisEnvModule` and `StoragePdoModule` compress stored values with `deflate` by default when `marshallingOptions` is empty (pass `['enabled' => false]` to store values uncompressed).
 
-A marshaller handles the serialization of PHP objects and arrays when storing them in Redis, and deserialization when retrieving them.
+A marshaller handles the serialization of PHP objects and arrays when storing them in the backend, and deserialization when retrieving them.
 
 ```php
-use BEAR\QueryRepository\StorageRedisDsnModule;
+use BEAR\QueryRepository\StorageRedisEnvModule;
 
-$this->install(
-    new StorageRedisDsnModule(
-        dsn: 'redis://localhost:6379',
+$this->override(
+    new StorageRedisEnvModule(
+        dsnEnv: 'REDIS_DSN',
         marshallingOptions: [
             'enabled' => true,
             'type' => 'deflate',      // 'default' or 'deflate'
@@ -322,14 +326,14 @@ $this->install(
 );
 ```
 
+`StoragePdoModule` accepts the same `marshallingOptions` parameter (see [Production](production.html#cache) for PDO setup and `prune()` maintenance).
+
 **Marshaller types:**
 
 - `default`: Uses PHP's standard serialization (enabling `use_igbinary` uses a more efficient binary format)
-- `deflate`: Compresses data before storing (uses zlib)
+- `deflate`: Compresses data before storing (uses zlib; enabled by default when `marshallingOptions` is omitted)
 
-Use `deflate` if you want to reduce Redis memory usage. This is a trade-off with CPU usage.
-
-For the `dsn` format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html).
+For the Redis DSN format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html). (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.)
 
 ## CDN-specific Modules
 
@@ -514,9 +518,9 @@ use BEAR\QueryRepository\DevQueryRepositoryLogModule;
 $this->override(new DevQueryRepositoryLogModule($this->appMeta->logDir . '/query-repository'));
 ```
 
-With the pools left at `QueryRepositoryModule`'s default `NullAdapter`, every GET is a miss and
-the log never shows a hit. Install `StorageRedisDsnModule` or similar in development too, or bind
-a persistent adapter (such as `FilesystemAdapter`) to `ResourceObjectPool` and `EtagPool`.
+With the pool left at `QueryRepositoryModule`'s default `NullAdapter`, every GET is a miss and
+the log never shows a hit. Override with `StoragePdoModule` (e.g. SQLite) or `StorageRedisEnvModule`
+in development too, or bind a persistent adapter (such as `FilesystemAdapter`) to `ResourceObjectPool`.
 
 Run one request and its session is written to `latest.json`. Render it as a tree:
 
