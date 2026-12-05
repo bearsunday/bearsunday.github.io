@@ -70,10 +70,13 @@ Resource states are stored here. To provide services with two or more web server
 
 #### Memcached
 
+Use `StorageMemcachedEnvModule` to read the comma-separated server list (`{host}:{port}[:{weight}]`) from an environment variable at runtime via `Ray\Di\EnvProvider` (`StorageMemcachedModule` takes an inline string and is deprecated).
+
 ```php
-// {host}:{port}:{weight},...
-$memcachedServers = 'mem1.domain.com:11211:33,mem2.domain.com:11211:67';
-$this->install(new StorageMemcachedModule($memcachedServers));
+use BEAR\QueryRepository\StorageMemcachedEnvModule;
+
+// MEMCACHED_SERVERS='mem1.domain.com:11211:33,mem2.domain.com:11211:67'
+$this->override(new StorageMemcachedEnvModule('MEMCACHED_SERVERS'));
 ```
 
 #### Redis

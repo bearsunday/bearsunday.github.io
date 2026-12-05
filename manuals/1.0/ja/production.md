@@ -71,10 +71,13 @@ class ProdModule extends AbstractModule
 
 #### Memcached
 
+`StorageMemcachedEnvModule` を使うと、カンマ区切りのサーバー一覧（`{host}:{port}[:{weight}]`）を実行時に環境変数から `Ray\Di\EnvProvider` で解決します（インライン文字列を渡す `StorageMemcachedModule` は非推奨です）。
+
 ```php
-// {host}:{port}:{weight},...
-$memcachedServers = 'mem1.domain.com:11211:33,mem2.domain.com:11211:67';
-$this->install(new StorageMemcachedModule($memcachedServers));
+use BEAR\QueryRepository\StorageMemcachedEnvModule;
+
+// MEMCACHED_SERVERS='mem1.domain.com:11211:33,mem2.domain.com:11211:67'
+$this->override(new StorageMemcachedEnvModule('MEMCACHED_SERVERS'));
 ```
 
 #### Redis
