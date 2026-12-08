@@ -35,7 +35,7 @@ Content caching has dependency issues. If content A depends on content B, and B 
 
 BEAR.Sunday solves this problem by having each resource hold the URI of dependent resources as tags. When a resource embedded with `#[Embed]` is modified, the cache and ETag of the resources that hold it as a dependency are invalidated, and cache regeneration occurs for the next request.
 
-This dependency is registered only when the resource embedded with `#[Embed]` is itself made cacheable, for example with `#[Cacheable]`. Reading a non-cacheable resource in `onGet()` is not a dependency: its tag does not reach the page's entries. If that resource is also rendered as a hole, purging its URI drops the stored view, and the next request recomposes the page from the template. Give such a resource a cache attribute. A value fetched eagerly with `$this->resource->get()` is not tracked either. Nor is a resource a template helper fetches while a `#[CacheableResponse]` or `#[DonutCache]` page renders, unless the helper declares it with `$cacheDependency->depends($page, $child)` on an injected `CacheDependencyInterface`: the page's stored template then carries the resource's tags, so purging the resource drops the template and the next GET rebuilds the page.
+This dependency is registered only when the resource embedded with `#[Embed]` is itself made cacheable, for example with `#[Cacheable]`, or declares `#[DependsOn]` (see below). A resource with neither, read in `onGet()`, is not a dependency: its tag does not reach the page's entries. If that resource is also rendered as a hole, purging its URI drops the stored view, and the next request recomposes the page from the template. Give such a resource a cache attribute. A value fetched eagerly with `$this->resource->get()` is not tracked either.
 
 How an embedded resource is used determines the behavior (see [Donut Cache](#donut-cache) below for holes):
 
@@ -44,6 +44,36 @@ How an embedded resource is used determines the behavior (see [Donut Cache](#don
 | Per-user content (no shared cache) | a non-cacheable resource rendered as a hole on a `#[DonutCache]` page | that hole alone re-runs on every HIT |
 | Shared content that changes on an event | a cacheable resource rendered as a hole (never read in `onGet()`) | the shell is recomposed from the stored template |
 | A value the page's own `onGet()` reads | a cacheable resource becomes a dependency | the whole stored entry is dropped and the next GET is a fresh miss |
+
+### #[DependsOn]
+
+The dependency above is automatic only for a resource embedded with `#[Embed]`. Data a resource reads without embedding it — through a query, a service call, or any other code — forms no dependency on its own. Declare the URI by hand with `#[DependsOn]`, and a write to it invalidates this resource the same way, without adding an `#[Embed]` just to create the dependency.
+
+```php
+use BEAR\RepositoryModule\Annotation\DependsOn;
+
+#[Cacheable]
+class ChannelEntries extends ResourceObject
+{
+    #[DependsOn(uri: 'app://self/taxonomy?ulid={channelId}')]
+    public function onGet(string $channelId): static
+    {
+        $this->body = ['entries' => $this->query->entries($channelId)];
+
+        return $this;
+    }
+}
+```
+
+`#[DependsOn]` only adds the tag; the named URI still needs its own write to invalidate it — either because it is itself `#[Cacheable]`, or through a `#[Purge]`/`#[Refresh]` that names it.
+
+The attribute can also be placed on a row class read from a list: each public property becomes a template variable, and every row found in the body expands the URI once. The body is walked through arrays and public properties only, so rows inside a `Traversable` such as a collection or a `Generator` are not found.
+
+Two more limits apply: an argument bound by `#[ResourceParam]` is read back from the request query rather than from the binding, so a declaration without a default fails and one with a default silently expands from the default instead of the bound value; and a declaration that cannot expand fails the GET with `DependsOnNotExpandable`, storing nothing.
+
+A non-cached resource in between passes on only URIs declared with `#[DependsOn]` (its own, and those of the requests below it that ran), not a cacheable grandchild's own tag further down. Declare the grandchild's URI on the resource in between as well, or make that resource `#[Cacheable]`, to have the invalidation reach the top.
+
+Requires `bear/query-repository` 1.20 or later.
 
 ## Donut Cache
 
@@ -133,7 +163,7 @@ class Todo extends ResourceObject
 }
 ```
 
-Either approach applies all the features described in the overview. Because event-driven content is assumed, the cache is invalidated by events rather than by time; the default TTL depends on the CDN module, as described below. Note that `#[DonutCache]` does not cache the whole content, while `#[CacheableResponse]` does. A page with `#[CacheableResponse]` on its class carries `Cache-Control: max-age=0` unless it declares its own `max-age` or `no-store` or passes a positive `sMaxAge` to `putStatic()` (see [TTL](#ttl)), so a browser normally revalidates it with its `ETag` instead of reusing it unchecked.
+Either approach applies all the features described in the overview. Because event-driven content is assumed, the cache is invalidated by events rather than by time; the default TTL depends on the CDN module, as described below. Note that `#[DonutCache]` does not cache the whole content, while `#[CacheableResponse]` does.
 
 What a cache attribute stores is shared with every visitor, so put per-user values in a non-cacheable resource rendered as a hole on a `#[DonutCache]` page. QueryRepository inspects only the response's own `Cache-Control`. A per-user value that reaches the cached output by any other route is stored and served to every later visitor:
 
@@ -166,20 +196,16 @@ class BlogPosting extends ResourceObject
 }
 ```
 
-With a positive `sMaxAge`, QueryRepository does not add `max-age=0`, so browsers may reuse the page without revalidating it. To have browsers revalidate it, set `Cache-Control: max-age=0` on the page before calling `putStatic()`.
-
 ### Default TTL value
 
-For event-driven content, changes to the content must be reflected in the cache immediately. The default TTL therefore depends on which CDN module is installed: it is indefinite (one year) if the CDN supports tag-based cache invalidation, and 10 seconds if it does not.
+For event-driven content, changes to the content must be reflected in the cache immediately. The default CDN TTL therefore depends on the installed CDN module: one year with `FastlyModule` or `AkamaiModule`, which purge by tag on each command, and 10 seconds otherwise (`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`). A long TTL works only when the CDN's purge API, with its rate and concurrency limits, keeps up with your writes.
 
-The expected cache reflection time is immediate for Fastly, a few seconds for Akamai, and 10 seconds for others.
-
-To customize it, bind it by implementing `CdnCacheControlHeaderSetterInterface` with reference to `CdnCacheControlHeader`.
+To customize the CDN cache-control header, bind your own implementation of `CdnCacheControlHeaderSetterInterface` referencing `CdnCacheControlHeaderSetter`.
 
 ## Cache invalidation
 
 Use the methods of `DonutRepositoryInterface` to manually invalidate the cache.
-This will invalidate not only the specified cache, but also the cache of the ETag, any other resources it depends on, and the cache of the ETag on the server side and, if possible, on the CDN.
+This will invalidate not only the specified cache, but also the cache of the ETag, any other resource that depends on it, and the cache of the ETag on the server side and, if possible, on the CDN.
 
 ```php
 interface DonutRepositoryInterface
@@ -192,9 +218,16 @@ interface DonutRepositoryInterface
 ### Invalidate by URI
 
 ```php
-// example
-$this->repository->purge(new Uri('app://self/blog/comment'));
+// app://self/articles has onGet(int $page = 1)
+$this->repository->purge(new Uri('app://self/articles'));        // every page: ?page=1, ?page=2, ...
+$this->repository->purge(new Uri('app://self/articles?page=2')); // ?page=2 only
 ```
+
+Besides its own URI tag, each cached entry carries a group tag: the tag of its URI after removing the `onGet()` parameters that have a default value and any query `onGet()` does not declare. A purge of a URI drops the entries of that URI and the entries whose group tag is the tag of that URI. The group tag of `app://self/articles?page=2` is the tag of `app://self/articles`, so purging `app://self/articles` drops it. No group tag keeps a default-valued parameter, so purging `app://self/articles?page=1` drops only the entries of that URI. The `#[Purge]` and `#[Refresh]` method attributes, which purge the URI they name after the method runs (`#[Refresh]` then fetches it again), work the same way. A page that embeds such a variant (`app://self/articles?page=2`) as a cached dependency (see [Tag-based Cache Invalidation](#tag-based-cache-invalidation)) carries its group tag as well and is dropped with it.
+
+A write method of a `#[Cacheable]` or `#[CacheableResponse]` resource, and a method marked `#[RefreshCache]`, purges its own URI with the default-valued parameters removed, so a write to `app://self/articles` drops every page of the list. A write method of a `#[DonutCache]` resource automatically purges its own URI only when it is marked `#[RefreshCache]`.
+
+A required parameter stays in the group tag under the key the request used. For `onGet(int $userId, int $page = 1)`, an entry requested as `?user_id=1&page=2` is dropped by a purge of `?user_id=1`, not by one of `?userId=1`. The automatic purge after a write purges both the parameter name (`?userId=1`) and its snake_case form (`?user_id=1`), so it reaches the entry whichever spelling the GET used; a GET that mixes the two across its required keys (`?userId=1&post_id=2`) is not reached. This needs bear/query-repository 1.20.1 or later.
 
 ### Invalidate by tag
 
@@ -266,18 +299,18 @@ In the above case, this cache will be invalidated for both server-side and CDN w
 
 ## Configuration
 
-### Redis Marshaller
+### Storage Marshaller (Redis / PDO)
 
-The Redis cache adapter allows you to configure data compression and serialization methods.
+Both `StorageRedisEnvModule` and `StoragePdoModule` compress stored values with `deflate` by default when `marshallingOptions` is empty (pass `['enabled' => false]` to store values uncompressed).
 
-A marshaller handles the serialization of PHP objects and arrays when storing them in Redis, and deserialization when retrieving them.
+A marshaller handles the serialization of PHP objects and arrays when storing them in the backend, and deserialization when retrieving them.
 
 ```php
-use BEAR\QueryRepository\StorageRedisDsnModule;
+use BEAR\QueryRepository\StorageRedisEnvModule;
 
-$this->install(
-    new StorageRedisDsnModule(
-        dsn: 'redis://localhost:6379',
+$this->override(
+    new StorageRedisEnvModule(
+        dsnEnv: 'REDIS_DSN',
         marshallingOptions: [
             'enabled' => true,
             'type' => 'deflate',      // 'default' or 'deflate'
@@ -287,14 +320,14 @@ $this->install(
 );
 ```
 
+`StoragePdoModule` accepts the same `marshallingOptions` parameter (see [Production](production.html#cache) for PDO setup and `prune()` maintenance).
+
 **Marshaller types:**
 
 - `default`: Uses PHP's standard serialization (enabling `use_igbinary` uses a more efficient binary format)
 - `deflate`: Compresses data before storing (uses zlib)
 
-Use `deflate` if you want to reduce Redis memory usage. This is a trade-off with CPU usage.
-
-For the `dsn` format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html).
+For the Redis DSN format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html).
 
 ## CDN-specific Modules
 
@@ -414,7 +447,14 @@ The client does not need to request a resource that it knows will not be updated
 
 ## #[Cacheable]
 
-Traditional TTL caching with `#[Cacheable]` is also supported.
+`#[Cacheable]` caches the resource's value (its `body`). `#[CacheableResponse]` caches the response (the representation) and has no `body` when served from the cache.
+
+* `type: 'value'` (the default) stores only the `body` and renders the representation on each request, so the same value can be returned in another representation and used as a value when embedded.
+* `type: 'view'` stores both the `body` and the representation.
+
+Either way the response gets an ETag, and an embedded child that carries an ETag or a `Surrogate-Key` takes the entry with it when invalidated. `expiry` defaults to `never`: the server keeps the entry until it is invalidated, and the client gets `max-age=0` and revalidates with the ETag.
+
+Use `#[Cacheable]` for a resource that is embedded and used as a value. A `#[CacheableResponse]` resource served from the cache has no `body`, so a page embedding it renders that part as `null` in JSON.
 
 Example: cache on the server for 30 seconds, and on the client for 30 seconds. The client cache duration follows the server-side setting:
 
@@ -440,22 +480,6 @@ class CachedResource extends ResourceObject
 }
 ```
 
-Example: without `expirySecond` or `expiryAt` (the default `expiry: 'never'`), the entry stays on the server until a write invalidates it:
-
-```php
-use BEAR\RepositoryModule\Annotation\Cacheable;
-
-#[Cacheable]
-class CachedResource extends ResourceObject
-{
-    // ...
-}
-```
-
-Since a write can come at any time, the response carries `Cache-Control: max-age=0`: a browser normally revalidates it with its `ETag`, while an `s-maxage` declared with `#[HttpCache]` still lets a shared cache keep it. Declare `#[HttpCache(maxAge: …)]` to let browsers keep it for a while.
-
-The body of a `#[Cacheable]` resource must be data that serializes. A body holding a closure, a PDO connection or an object whose `__serialize()` throws fails the request, and a write fails the same way, after it has run, when the GET that refreshes its entry builds such a body. A PHP resource such as a stream is not refused, but the stored copy loses it.
-
 See the [HTTP Cache](https://bearsunday.github.io/manuals/1.0/ja/http-cache.html) page (Japanese) for more information.
 
 ## Observability
@@ -467,7 +491,7 @@ CDN's edge actually propagated it). Recording is off by default. Installing
 `DevQueryRepositoryLogModule` turns it on; installing it alone does not change cache behavior.
 
 The log can share one tree with the record of resource requests. With the wiring in
-[Event Sourcing](event-sourcing.html)'s "One tree with
+[Event Sourcing](https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html)'s "One tree with
 BEAR.QueryRepository", each cache decision (hit or miss, save, invalidation) nests inside the
 `resource_request` that caused it, so one request reads in causal order: the resources it called
 and what the cache decided for each. The `bear-observe` skill below sets this wiring up.
@@ -476,12 +500,6 @@ Both log modules require a host where one process serves one request (PHP-FPM, a
 Where it can prove otherwise — a RoadRunner worker, or inside a Swoole coroutine — a module
 refuses to arm, says so through `error_log()`, and recording stays off with nothing else changed
 ([issue #179](https://github.com/bearsunday/BEAR.QueryRepository/issues/179)).
-
-That check is not exhaustive. FrankenPHP worker mode, ReactPHP, Amp, a long-lived CLI consumer,
-and a Swoole worker whose logger is built at boot also serve many requests from one process, but
-are not detected: there the module arms, records those requests into one shared logger, and writes
-them only when the worker exits. On such a host, leave the log module out, or bind your own
-`BEAR\QueryRepository\Log\ConcurrentRuntimeInterface`.
 
 ### Development
 
@@ -494,13 +512,11 @@ use BEAR\QueryRepository\DevQueryRepositoryLogModule;
 $this->override(new DevQueryRepositoryLogModule($this->appMeta->logDir . '/query-repository'));
 ```
 
-With the pools left at `QueryRepositoryModule`'s default `NullAdapter`, every GET is a miss and
-the log never shows a hit. Install `StorageRedisDsnModule` or similar in development too, or bind
-a persistent adapter (such as `FilesystemAdapter`) to `ResourceObjectPool` and `EtagPool`.
+With the pool left at `QueryRepositoryModule`'s default `NullAdapter`, every GET is a miss and
+the log never shows a hit. Override with `StoragePdoModule` (e.g. SQLite) or `StorageRedisEnvModule`
+in development too, or bind a persistent adapter (such as `FilesystemAdapter`) to `ResourceObjectPool`.
 
-Run one request and its session is written to `latest.json`. Earlier sessions stay beside it as
-timestamped files, so a multi-request flow (a write, then the read that should see it) can be read
-back; the newest 100 are kept, and `keep:` changes the count. Render a session as a tree:
+Run one request and its session is written to `latest.json`. Render it as a tree:
 
 ```bash
 vendor/bin/stree var/log/{context}/query-repository/latest.json
@@ -532,11 +548,7 @@ $this->override(new ProdQueryRepositoryLogModule(stream: 'php://stdout', sampleR
 ```
 
 Mutations and failed effects (a refused save, a failed invalidation or purge) are always kept,
-because they have no other witness. A failed cache read is not kept: it is already reported as an
-`E_USER_WARNING` through `trigger_error()`, so look for it wherever the app's warnings go: the
-output of the app's error handler if the handler takes it, and the PHP error log when there is no
-handler, the handler's mask leaves out `E_USER_WARNING`, or the handler returns `false` (the log
-needs `log_errors` on and `E_USER_WARNING` in `error_reporting`). `sampleRate` keeps 1 healthy (nothing went wrong) session in N
+because they have no other witness. `sampleRate` keeps 1 healthy (nothing went wrong) session in N
 as a baseline; `0` disables sampling and keeps no healthy sessions at all. To keep a different
 set, implement `RetentionPolicyInterface` and bind it after overriding the module — the writer
 resolves it through DI, so the app's binding wins.

@@ -6,18 +6,18 @@ permalink: /manuals/1.0/en/redis-dsn.html
 ---
 # Redis DSN
 
-`StorageRedisDsnModule`, which stores resource caches in Redis, takes the Redis connection as a DSN string. This page is the reference for that DSN format and its connection options.
+`StorageRedisEnvModule`, which stores resource caches in Redis, reads the Redis DSN from an environment variable at runtime via `Ray\Di\EnvProvider` so credentials are never compiled into DI scripts. (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.) This page is the reference for the DSN format and its connection options.
 
 ```php
-use BEAR\QueryRepository\StorageRedisDsnModule;
+use BEAR\QueryRepository\StorageRedisEnvModule;
 
-$this->install(new StorageRedisDsnModule(
-    dsn: 'redis://localhost:6379',
+$this->override(new StorageRedisEnvModule(
+    dsnEnv: 'REDIS_DSN',
     options: ['timeout' => 5],
 ));
 ```
 
-`dsn` and `options` are passed as-is to Symfony's `RedisAdapter::createConnection()`, so every DSN format and option Symfony supports is available. For the overall cache setup, see [Cache](cache.html).
+The resolved DSN and `options` are passed to Symfony's `RedisAdapter::createConnection()` with `lazy => true` by default, so every DSN format and option Symfony supports is available. For the overall cache setup, see [Cache](cache.html).
 
 Note: The rest of this page extracts and adapts only the DSN configuration part of the [symfony/cache documentation](https://symfony.com/doc/current/components/cache/adapters/redis_adapter.html#configure-the-connection).
 
@@ -140,9 +140,9 @@ SSL context options. See `php.net/context.ssl` for more information.
 
 ## Configuring Redis
 
-When using Redis as a cache, you should configure the `maxmemory` and `maxmemory-policy` settings. By setting `maxmemory`, you limit how much memory Redis is allowed to consume. If the amount is too low, Redis will drop entries that would still be useful and you will benefit less from your cache. Setting `maxmemory-policy` to `allkeys-lru` tells Redis that it is OK to drop data when it runs out of memory, and to drop the oldest entries (least recently used) first. If you do not allow Redis to drop entries, it will return an error when you try to add data when no memory is available. An example setting could look as follows:
+When using Redis as a cache, configure `maxmemory` and `maxmemory-policy`. `StorageRedisEnvModule` saves every key — tags included — with a lifetime, so both `volatile-lru` and `allkeys-lru` evict old entries safely without needing periodic `prune()`. Use `volatile-lru` if the same Redis instance also holds non-expiring keys that must not be evicted, or `allkeys-lru` for a dedicated cache instance. With `noeviction`, a full Redis refuses writes with an OOM error.
 
 ```ini
 maxmemory 100mb
-maxmemory-policy allkeys-lru
+maxmemory-policy volatile-lru
 ```

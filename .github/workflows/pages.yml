@@ -64,6 +64,11 @@ jobs:
         env:
           JEKYLL_ENV: production
 
+      # A renamed heading breaks the @see links that point at it; report it without blocking the deploy.
+      - name: Check the manual anchors in _data/source-xref.json
+        run: php bin/gen_source_xref.php --check
+        continue-on-error: true
+
       - name: Setup Node
         uses: actions/setup-node@v4
         with:
