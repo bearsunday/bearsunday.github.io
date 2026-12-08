@@ -8,7 +8,7 @@ permalink: /manuals/1.0/ja/di.html
 
 依存性の注入（Dependency Injection）とは、オブジェクトが必要とするオブジェクト（依存）を、自身で`new`して構築するのではなく、外部から提供することです。依存を構築するにはそのまた依存が必要、という繰り返しの結果、アプリケーションは相互に接続されたオブジェクトの網（オブジェクトグラフ）になります。このグラフを手作業で構築すると、労力がかかり、ミスが発生しやすく、テストが困難になります。BEAR.Sundayでは、その代わりにDIフレームワークの[Ray.Di](https://ray-di.github.io/manuals/1.0/ja/index.html)がオブジェクトグラフを構築します。
 
-## 書くコード
+## クラスは実装を知らない
 
 クラスは、必要なものをコンストラクタで宣言するだけです。
 
@@ -28,7 +28,7 @@ class Index extends ResourceObject
 }
 ```
 
-`Index`は`UserRepositoryInterface`の実装が何であるか、それがどう作られるかを知りません。実装を決めるのは利用するクラスではなく、[モジュール](module.html)に記述する束縛です。
+`Index`は`UserRepositoryInterface`の実装が何か、それがどう作られるかを知りません。決めるのは利用側ではなく、[モジュール](module.html)の束縛です。
 
 ```php
 $this->bind(UserRepositoryInterface::class)->to(UserRepository::class);

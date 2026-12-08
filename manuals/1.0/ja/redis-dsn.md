@@ -6,18 +6,18 @@ permalink: /manuals/1.0/ja/redis-dsn.html
 ---
 # Redis DSN
 
-リソースのキャッシュを Redis に保存する `StorageRedisDsnModule` は、Redis への接続を DSN 文字列で指定します。このページはその DSN の書式と接続オプションのリファレンスです。
+リソースのキャッシュを Redis に保存する `StorageRedisEnvModule` は、Redis の DSN を実行時に環境変数から `Ray\Di\EnvProvider` で解決します。認証情報がコンパイル済みの DI スクリプトに焼き込まれないため、インラインで DSN を渡す `StorageRedisDsnModule`（非推奨）の代わりにこちらを使います。このページはその DSN の書式と接続オプションのリファレンスです。
 
 ```php
-use BEAR\QueryRepository\StorageRedisDsnModule;
+use BEAR\QueryRepository\StorageRedisEnvModule;
 
-$this->install(new StorageRedisDsnModule(
-    dsn: 'redis://localhost:6379',
+$this->override(new StorageRedisEnvModule(
+    dsnEnv: 'REDIS_DSN',
     options: ['timeout' => 5],
 ));
 ```
 
-`dsn` と `options` は Symfony の `RedisAdapter::createConnection()` にそのまま渡されます。そのため、Symfony の DSN 書式とオプションがすべて使えます。キャッシュ全体の設定は[キャッシュ](cache.html)を参照してください。
+解決された DSN と `options` は既定で `lazy => true` を補ったうえで Symfony の `RedisAdapter::createConnection()` に渡されます。Symfony が対応する DSN 書式とオプションをそのまま使えます。キャッシュ全体の設定は[キャッシュ](cache.html)を参照してください。
 
 Note: 以下は[symfony/cacheのドキュメント](https://symfony.com/doc/current/components/cache/adapters/redis_adapter.html#configure-the-connection)から DSN 設定の部分だけを抽出して加工したものです。
 
@@ -149,23 +149,9 @@ SSL コンテキストオプション。詳細については `php.net/context.s
 
 ## Redis の設定
 
-Redis をキャッシュとして使用する場合、`maxmemory` と `maxmemory-policy` 設定を構成する必要があります。`maxmemory` を設定することで、Redis が消費できるメモリ量を制限します。量が少なすぎると、Redis はまだ有用なエントリを削除し、キャッシュの恩恵を受けられなくなります。`maxmemory-policy` を `allkeys-lru` に設定すると、メモリが不足した場合にデータを削除してもよいこと、そして最初に最も古いエントリ（最近使用されていないもの）を削除することを Redis に伝えます。Redis にエントリの削除を許可しない場合、メモリが利用できないときにデータを追加しようとするとエラーが返されます。設定例は次のようになります:
+Redis をキャッシュとして使う場合は `maxmemory` と `maxmemory-policy` を設定します。`StorageRedisEnvModule` はタグを含むすべてのキーに有効期限を付けて保存するため、`volatile-lru` と `allkeys-lru` のどちらでも定期的な `prune()` なしで安全に追い出されます。同じ Redis に追い出されては困る無期限キーが同居するなら `volatile-lru`、キャッシュ専用インスタンスなら `allkeys-lru` を選びます。`noeviction` ではメモリが埋まった時点で書き込みが OOM エラーになります。
 
 ```ini
 maxmemory 100mb
-maxmemory-policy allkeys-lru
+maxmemory-policy volatile-lru
 ```
-
-[//]: # (以下はまだ未使用で不要な情報)
-
-[//]: # ()
-[//]: # (> 注意:)
-
-[//]: # (> RedisTagAwareAdapter を使用する場合、タグとキャッシュアイテム間の関係を維持するために、)
-
-[//]: # (> Redis の `maxmemory-policy` 退去ポリシーで `noeviction` または `volatile-*` のいずれかを)
-
-[//]: # (> 使用する必要があります。)
-
-[//]: # ()
-[//]: # (このトピックの詳細については、公式の `Redis LRU キャッシュドキュメント` をお読みください。)
