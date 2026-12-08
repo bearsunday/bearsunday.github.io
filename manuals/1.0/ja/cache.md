@@ -196,11 +196,9 @@ class BlogPosting extends ResourceObject
 
 ### TTLの既定値
 
-イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐに反映されなければなりません。そのため、既定値のTTLはCDNのモジュールのインストールによって変わります。
+イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐ反映される必要があります。そのため CDN の TTL の既定値は、インストールした CDN のモジュールで変わります。コマンドごとにタグでパージする `FastlyModule` と `AkamaiModule` では 1 年、それ以外では 10 秒（`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`）です。長い TTL が使えるのは、パージ API のレート制限と同時実行数の上限が書き込みの頻度に追いつく場合だけです。
 
-CDNがタグベースでのキャッシュ無効化をサポートしていれば、TTLは無期限（1年間）です。サポートのない場合は10秒です。キャッシュ反映時間は、Fastlyなら即時、Akamaiなら数秒、それ以外なら10秒が期待される時間です。
-
-カスタマイズするには`CdnCacheControlHeader`を参考に`CdnCacheControlHeaderSetterInterface`を実装して束縛します。
+CDN 向けヘッダーをカスタマイズするには、`CdnCacheControlHeaderSetter` を参考に `CdnCacheControlHeaderSetterInterface` を実装して束縛します。
 
 ## キャッシュ無効化
 
@@ -303,18 +301,18 @@ $this->headers[Header::SURROGATE_KEY] = $this->uriTag->fromAssoc(
 
 ## 設定
 
-### Redis Marshaller
+### ストレージ Marshaller（Redis / PDO）
 
-Redisキャッシュアダプターでは、データの圧縮とシリアライズ方式を設定できます。
+`StorageRedisEnvModule` と `StoragePdoModule` は、どちらも `marshallingOptions` が空のとき既定で `deflate` 圧縮を使って保存します（無圧縮にしたい場合は `['enabled' => false]` を渡します）。
 
-Marshallerは、PHPのオブジェクトや配列をRedisに保存する際のシリアライズと、取り出す際のデシリアライズを行います。
+Marshaller は、PHP のオブジェクトや配列をストレージに保存する際のシリアライズと、取り出す際のデシリアライズを行います。
 
 ```php
-use BEAR\QueryRepository\StorageRedisDsnModule;
+use BEAR\QueryRepository\StorageRedisEnvModule;
 
-$this->install(
-    new StorageRedisDsnModule(
-        dsn: 'redis://localhost:6379',
+$this->override(
+    new StorageRedisEnvModule(
+        dsnEnv: 'REDIS_DSN',
         marshallingOptions: [
             'enabled' => true,
             'type' => 'deflate',      // 'default' または 'deflate'
@@ -324,14 +322,14 @@ $this->install(
 );
 ```
 
-**Marshallerの種類：**
+`StoragePdoModule` でも同じ `marshallingOptions` を指定できます（PDO 構成と `prune()` 運用は[プロダクション](production.html#cache)を参照してください）。
 
-- `default`: PHPの標準シリアライズを使用（`use_igbinary`を有効にするとより効率的なバイナリ形式を使用）
-- `deflate`: データを圧縮してから保存（zlibを使用）
+**Marshaller の種類：**
 
-Redisのメモリ使用量を削減したい場合は`deflate`を使用してください。CPU使用率とのトレードオフになります。
+- `default`: PHP の標準シリアライズを使用（`use_igbinary` を有効にするとより効率的なバイナリ形式を使用）
+- `deflate`: データを圧縮してから保存（zlib を使用）
 
-`dsn`に指定できる書式（認証、TLS、Sentinel、Cluster など）と接続オプションは[Redis DSN](redis-dsn.html)を参照してください。
+Redis の DSN 書式（認証、TLS、Sentinel、Cluster など）と接続オプションは[Redis DSN](redis-dsn.html)を参照してください。
 
 ## CDN特定
 
@@ -498,7 +496,7 @@ use BEAR\QueryRepository\DevQueryRepositoryLogModule;
 $this->override(new DevQueryRepositoryLogModule($this->appMeta->logDir . '/query-repository'));
 ```
 
-キャッシュプールが`QueryRepositoryModule`既定の`NullAdapter`のままだと、すべてのGETがmissになり、ログにhitは現れません。開発でも`StorageRedisDsnModule`などをインストールするか、`ResourceObjectPool`と`EtagPool`に永続するアダプター（`FilesystemAdapter`など）を束縛します。
+キャッシュプールが`QueryRepositoryModule`既定の`NullAdapter`のままだと、すべてのGETがmissになり、ログにhitは現れません。開発でも`StoragePdoModule`（SQLiteなど）や`StorageRedisEnvModule`で上書きするか、`ResourceObjectPool`に永続するアダプター（`FilesystemAdapter`など）を束縛します。
 
 リクエストを1本実行すると、そのセッションが`latest.json`に書かれます。ツリーで表示します：
 

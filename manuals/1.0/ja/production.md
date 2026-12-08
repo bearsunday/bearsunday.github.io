@@ -67,30 +67,49 @@ class ProdModule extends AbstractModule
 
 ### 分散キャッシュ
 
-リソース状態の保存に使われます。2つ以上のWebサーバーでサービスを提供するには分散キャッシュの構成が必要です。代表的なキャッシュエンジンである[memcached](https://www.php.net/manual/ja/book.memcached.php)や[Redis](https://redis.io)向けのモジュールが用意されています。
+リソース状態の保存に使われます。2 台以上の Web サーバーでサービスを提供するには共有ストレージの構成が必要です。[memcached](https://www.php.net/manual/ja/book.memcached.php)、[Redis](https://redis.io)、および PDO（MySQL / PostgreSQL / SQLite）向けのモジュールが用意されています。
 
 #### Memcached
 
+`StorageMemcachedEnvModule` を使うと、カンマ区切りのサーバー一覧（`{host}:{port}[:{weight}]`）を実行時に環境変数から `Ray\Di\EnvProvider` で解決します（インライン文字列を渡す `StorageMemcachedModule` は非推奨です）。
+
 ```php
-// {host}:{port}:{weight},...
-$memcachedServers = 'mem1.domain.com:11211:33,mem2.domain.com:11211:67';
-$this->install(new StorageMemcachedModule($memcachedServers));
+use BEAR\QueryRepository\StorageMemcachedEnvModule;
+
+// MEMCACHED_SERVERS='mem1.domain.com:11211:33,mem2.domain.com:11211:67'
+$this->override(new StorageMemcachedEnvModule('MEMCACHED_SERVERS'));
 ```
 
 #### Redis
 
-```php
-$redisServer = 'localhost:6379'; // {host}:{port}
-$this->install(new StorageRedisModule($redisServer));
-```
-
-認証、TLS、Sentinel、Cluster などを使う場合は、接続を DSN で指定する`StorageRedisDsnModule`を使います。書式は[Redis DSN](redis-dsn.html)を参照してください。
+`StorageRedisEnvModule` を使うと、Redis の DSN を実行時に環境変数から `Ray\Di\EnvProvider` で解決するため、認証情報がコンパイル済みの DI スクリプトに残りません。DSN の書式（認証、TLS、Sentinel、Cluster）と接続オプションは[Redis DSN](redis-dsn.html)を参照してください。
 
 ```php
-$this->install(new StorageRedisDsnModule('redis://localhost:6379'));
+use BEAR\QueryRepository\StorageRedisEnvModule;
+
+$this->override(new StorageRedisEnvModule('REDIS_DSN'));
 ```
 
-リソースの状態保存は単にTTLによる時間更新のキャッシュとの他に、TTL時間では消えない永続的なストレージとして（CQRS）の運用も可能です。その場合には`Redis`で永続処理を行うか、Cassandraなどの他KVSのストレージアダプターを独自で用意する必要があります。
+`StorageRedisEnvModule` はタグを含むすべてのキーに有効期限を付けて保存するため、`maxmemory-policy` を `volatile-lru` または `allkeys-lru` にすれば `prune()` なしで安全に追い出されます（インライン DSN を渡す `StorageRedisDsnModule` は非推奨です）。
+
+#### PDO（永続 Read Model）
+
+`QueryRepository` が保持するリソース状態は、Command で無効化されるまで有効な永続 Read Model です。RAM の追い出しを気にせずロングテールを含めてディスクに永続保持したい場合は、Symfony 8.2 の `PdoTagAwareAdapter` を使う `StoragePdoModule`（`ext-pdo` と `symfony/cache ^8.2` が必要）を使います。読取りは主キーの `SELECT` 1 回、タグ無効化は `cache_items` からの物理 `DELETE` 1 回で処理されます。
+
+```php
+use BEAR\QueryRepository\StoragePdoModule;
+
+$this->override(new StoragePdoModule(
+    dsnEnv: 'CACHE_PDO_DSN',
+    usernameEnv: 'CACHE_PDO_USER',
+    passwordEnv: 'CACHE_PDO_PASS',
+));
+```
+
+* `$defaultLifetime` の既定値は `8_640_000` 秒（100 日）です。URL 空間が有限で無期限にしたい場合のみ `defaultLifetime: 0` を明示指定します。
+* `cache_items` と `cache_tags` の 2 テーブルは、DB ユーザーに `CREATE TABLE` 権限があれば初回保存時に自動作成されます。本番で DDL 権限を与えない場合は事前にテーブルを作成します。
+* 期限切れの行と、`invalidateTags()` 後に `cache_tags` に残る行を消すため、定期的に `prune()` を実行します。`CacheVersionModule` で名前空間を切り替える運用では、空の名前空間（`''`）と同じテーブル設定で作成した `PdoTagAwareAdapter` で `prune()` を実行すると旧バージョンの期限切れ行も回収できます。
+* 複数台の Web サーバー構成では MySQL や PostgreSQL などの共有 DB を使います（SQLite は単一ホスト構成向けです）。
 
 ### キャッシュ時間の指定
 
@@ -248,7 +267,7 @@ BEAR.Package 1.27以降は`.compile.php`を読み込みません。残ってい�
 
 代わりにコンパイルが必要とするのは次のことです。
 
-* **起動時に組み立てるオブジェクトグラフは、ダミーなしで組み立てられること。** コンパイルは、起動のたびと同じく`AppInterface`とその依存を組み立てます。そのグラフの中のコンストラクタやプロバイダでは、DB・キャッシュ・外部サービスに接続したり、認証などリクエストごとの状態を読んだりしないでください。接続は最初に使うときに行います。`StorageRedisDsnModule`は、Redisに届く場所でコンパイルするか、`['lazy' => true]`を渡します。`lazy`にすると、Redisの接続先の誤りにコンパイルで気づけなくなります。
+* **起動時に組み立てるオブジェクトグラフは、ダミーなしで組み立てられること。** コンパイルは、起動のたびと同じく`AppInterface`とその依存を組み立てます。そのグラフの中のコンストラクタやプロバイダでは、DB・キャッシュ・外部サービスに接続したり、認証などリクエストごとの状態を読んだりしないでください。接続は最初に使うときに行います。`StorageRedisEnvModule`と`StoragePdoModule`はいずれも実行時に環境変数からDSNを解決し初回利用時まで遅延接続するため、コンパイル時にストアへの到達も認証情報の焼き込みも不要です。
 * **リクエスト時に動くコードには、ダミーは要りません。** `preload.php`と`autoload.php`を記録するために、コンパイルは本物のサービスで`GET /`を2回実行します。そのページが書き込みや送信をするなら、それもコンパイル時に2回起きます。リクエストの実行中に失敗してもコンパイルは止まらず、STDERRに`get <uri> failed while recording preload.php: <例外>: <メッセージの1行目>`と出て、そのリクエストの残りで読み込まれるクラスが`preload.php`から抜けます。`/`にページがないときは何も出ません。`preload.php`を欠けなく作るには、ページが動く場所でコンパイルします。
 * **モジュールが`configure()`で読む値は、コンパイルしたマシンの値で焼き込まれます。** `.compile.php`で偽の値を置くことはできなくなりました。本物の値でコンパイルするか、プロバイダ束縛で実行時に読みます。
 
