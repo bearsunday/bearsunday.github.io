@@ -89,7 +89,7 @@ use BEAR\QueryRepository\StorageRedisEnvModule;
 $this->override(new StorageRedisEnvModule('REDIS_DSN'));
 ```
 
-`StorageRedisEnvModule` connects lazily on first use, compresses values with deflate by default, and saves every key (tags included) with a lifetime so Redis evicts old entries cleanly under `maxmemory-policy volatile-lru` or `allkeys-lru` without needing `prune()`. (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.)
+`StorageRedisEnvModule` saves every key (tags included) with a lifetime, so Redis evicts old entries under `maxmemory-policy volatile-lru` or `allkeys-lru` without needing `prune()`. (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.)
 
 #### PDO (Persistent Read Model)
 
@@ -105,13 +105,10 @@ $this->override(new StoragePdoModule(
 ));
 ```
 
-* DSN and optional credentials are read from environment variables at runtime via `Ray\Di\EnvProvider`, and values are compressed with deflate by default.
 * `$defaultLifetime` defaults to `8_640_000` seconds (100 days) so entries saved without a TTL remain eligible for pruning; pass `defaultLifetime: 0` explicitly for no expiry when the URL space is bounded.
 * Tables (`cache_items` and `cache_tags`) are created on first save if the database user has `CREATE TABLE` permission; otherwise create them ahead of time.
-* Schedule periodic `prune()` calls to reclaim orphaned `cache_tags` rows left after `invalidateTags()`. When rotating namespaces with `CacheVersionModule`, run `prune()` on a `PdoTagAwareAdapter` instance configured with an empty namespace (`''`) and the same table options so retired namespaces are also cleaned.
+* Schedule periodic `prune()` calls to delete expired entries and the `cache_tags` rows left after `invalidateTags()`. When rotating namespaces with `CacheVersionModule`, run `prune()` on a `PdoTagAwareAdapter` instance configured with an empty namespace (`''`) and the same table options so expired entries of retired namespaces are also deleted.
 * Use a shared database (MySQL or PostgreSQL) when running two or more web servers; SQLite is for single-host setups only.
-
-Choose **Redis** for a fast, eviction-managed RAM cache with no `prune()` maintenance, or **PDO** for a disk-backed persistent read model that holds long-tail entries across CDN evictions and direct traffic.
 
 ### Specifying Cache Time
 

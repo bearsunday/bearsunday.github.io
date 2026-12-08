@@ -198,13 +198,7 @@ class BlogPosting extends ResourceObject
 
 ### Default TTL value
 
-For event-driven content, changes to the content must be reflected in the cache immediately. Whether a CDN can operate with long edge TTLs depends not only on purge propagation speed, but also on **purge API throttling and concurrency limits**:
-
-| Topology | Edge invalidation model | Origin (`QueryRepository`) role |
-|---|---|---|
-| **EDC CDN** (Fastly; Cloudflare Enterprise / low-write Pro–Business) | Event-driven tag purge per command + long `s-maxage` (default 1 year) | Serves misses and long-tail evictions from `StoragePdoModule` or `StorageRedisEnvModule` |
-| **Conventional CDN** (CloudFront, Cloudflare Free, or high-write Akamai / Cloud CDN) | Purge rate limits / quotas make short `s-maxage` + TTL revalidation (`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`) the safe default | Persistent read model (`StoragePdoModule` or `StorageRedisEnvModule`) + origin `304 Not Modified` |
-| **No CDN** | Browser talks directly to the origin | Persistent read model (`StoragePdoModule` or `StorageRedisEnvModule`) + origin `304 Not Modified` |
+For event-driven content, changes to the content must be reflected in the cache immediately. The default CDN TTL therefore depends on the installed CDN module: one year with `FastlyModule` or `AkamaiModule`, which purge by tag on each command, and 10 seconds otherwise (`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`). A long TTL works only when the CDN's purge API, with its rate and concurrency limits, keeps up with your writes.
 
 To customize the CDN cache-control header, bind your own implementation of `CdnCacheControlHeaderSetterInterface` referencing `CdnCacheControlHeaderSetter`.
 
@@ -331,9 +325,9 @@ $this->override(
 **Marshaller types:**
 
 - `default`: Uses PHP's standard serialization (enabling `use_igbinary` uses a more efficient binary format)
-- `deflate`: Compresses data before storing (uses zlib; enabled by default when `marshallingOptions` is omitted)
+- `deflate`: Compresses data before storing (uses zlib)
 
-For the Redis DSN format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html). (`StorageRedisDsnModule` takes an inline DSN string and is deprecated.)
+For the Redis DSN format (authentication, TLS, Sentinel, Cluster, etc.) and connection options, see [Redis DSN](redis-dsn.html).
 
 ## CDN-specific Modules
 

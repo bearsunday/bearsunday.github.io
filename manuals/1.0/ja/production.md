@@ -90,7 +90,7 @@ use BEAR\QueryRepository\StorageRedisEnvModule;
 $this->override(new StorageRedisEnvModule('REDIS_DSN'));
 ```
 
-`StorageRedisEnvModule` は初回利用時まで遅延接続し、既定で deflate 圧縮して保存します。タグを含むすべてのキーに有効期限を付けるため、`maxmemory-policy` を `volatile-lru` または `allkeys-lru` にすれば `prune()` なしで安全に追い出されます（インライン DSN を渡す `StorageRedisDsnModule` は非推奨です）。
+`StorageRedisEnvModule` はタグを含むすべてのキーに有効期限を付けて保存するため、`maxmemory-policy` を `volatile-lru` または `allkeys-lru` にすれば `prune()` なしで安全に追い出されます（インライン DSN を渡す `StorageRedisDsnModule` は非推奨です）。
 
 #### PDO（永続 Read Model）
 
@@ -106,13 +106,10 @@ $this->override(new StoragePdoModule(
 ));
 ```
 
-* DSN と任意のユーザー名・パスワードは実行時に環境変数から `Ray\Di\EnvProvider` で解決され、値は既定で deflate 圧縮されます。
 * `$defaultLifetime` の既定値は `8_640_000` 秒（100 日）です。URL 空間が有限で無期限にしたい場合のみ `defaultLifetime: 0` を明示指定します。
 * `cache_items` と `cache_tags` の 2 テーブルは、DB ユーザーに `CREATE TABLE` 権限があれば初回保存時に自動作成されます。本番で DDL 権限を与えない場合は事前にテーブルを作成します。
-* `invalidateTags()` 後に `cache_tags` に残る孤立行を掃除するため、定期的に `prune()` を実行します。`CacheVersionModule` で名前空間を切り替える運用では、空の名前空間（`''`）と同じテーブル設定で作成した `PdoTagAwareAdapter` で `prune()` を実行すると旧バージョンの期限切れ行も回収できます。
+* 期限切れの行と、`invalidateTags()` 後に `cache_tags` に残る行を消すため、定期的に `prune()` を実行します。`CacheVersionModule` で名前空間を切り替える運用では、空の名前空間（`''`）と同じテーブル設定で作成した `PdoTagAwareAdapter` で `prune()` を実行すると旧バージョンの期限切れ行も回収できます。
 * 複数台の Web サーバー構成では MySQL や PostgreSQL などの共有 DB を使います（SQLite は単一ホスト構成向けです）。
-
-`prune()` 不要で高速な RAM キャッシュとして運用するなら **Redis**、CDN の追い出しや直接アクセスを含めてロングテールを永続保持するなら **PDO** を選びます。
 
 ### キャッシュ時間の指定
 

@@ -196,13 +196,7 @@ class BlogPosting extends ResourceObject
 
 ### TTLの既定値
 
-イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐ反映される必要があります。ただし CDN に長い TTL（1 年）を持たせられるかどうかは、パージ反映速度だけでなく **パージ API のスロットリングや同時実行数の上限** によって決まります：
-
-| 構成 | エッジの無効化モデル | オリジン（`QueryRepository`）の役割 |
-|---|---|---|
-| **EDC CDN**（Fastly、および書き込み頻度が枠内に収まる Cloudflare Enterprise / Pro〜Business） | Command ごとのタグパージ＋長い `s-maxage`（既定 1 年） | エッジミスやロングテール追い出しを `StoragePdoModule` または `StorageRedisEnvModule` から返す |
-| **コンベンショナル CDN**（CloudFront、Cloudflare Free、高頻度書き込み時の Akamai / Cloud CDN 等） | パージ API のレート制限・同時実行上限により、短い `s-maxage`＋TTL 再検証（既定 `CDN-Cache-Control: max-age=10, stale-while-revalidate=10`）が安全 | 永続 Read Model（`StoragePdoModule` または `StorageRedisEnvModule`）＋オリジン `304 Not Modified` |
-| **No CDN** | ブラウザからオリジンへ直結 | 永続 Read Model（`StoragePdoModule` または `StorageRedisEnvModule`）＋オリジン `304 Not Modified` |
+イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐ反映される必要があります。そのため CDN の TTL の既定値は、インストールした CDN のモジュールで変わります。コマンドごとにタグでパージする `FastlyModule` と `AkamaiModule` では 1 年、それ以外では 10 秒（`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`）です。長い TTL が使えるのは、パージ API のレート制限と同時実行数の上限が書き込みの頻度に追いつく場合だけです。
 
 CDN 向けヘッダーをカスタマイズするには、`CdnCacheControlHeaderSetter` を参考に `CdnCacheControlHeaderSetterInterface` を実装して束縛します。
 
@@ -333,9 +327,9 @@ $this->override(
 **Marshaller の種類：**
 
 - `default`: PHP の標準シリアライズを使用（`use_igbinary` を有効にするとより効率的なバイナリ形式を使用）
-- `deflate`: データを圧縮してから保存（zlib を使用。`marshallingOptions` 省略時の既定）
+- `deflate`: データを圧縮してから保存（zlib を使用）
 
-Redis の DSN 書式（認証、TLS、Sentinel、Cluster など）と接続オプションは[Redis DSN](redis-dsn.html)を参照してください（インライン DSN を渡す `StorageRedisDsnModule` は非推奨です）。
+Redis の DSN 書式（認証、TLS、Sentinel、Cluster など）と接続オプションは[Redis DSN](redis-dsn.html)を参照してください。
 
 ## CDN特定
 
