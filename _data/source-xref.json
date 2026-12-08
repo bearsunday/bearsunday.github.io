@@ -72,16 +72,13 @@
     "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src-annotation/RefreshCache.php": [
         "https://bearsunday.github.io/manuals/1.0/en/cache.html#usage"
     ],
-    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/CacheInterceptor.php": [
-        "https://bearsunday.github.io/manuals/1.0/en/cache.html#cacheable"
-    ],
-    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/CommandInterceptor.php": [
+    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/Interceptor/CommandInterceptor.php": [
         "https://bearsunday.github.io/manuals/1.0/en/cache.html#tag-based-cache-invalidation"
     ],
-    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/DonutCacheInterceptor.php": [
+    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/Interceptor/DonutCacheInterceptor.php": [
         "https://bearsunday.github.io/manuals/1.0/en/cache.html#donut-cache"
     ],
-    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/DonutCacheableResponseInterceptor.php": [
+    "https://github.com/bearsunday/BEAR.QueryRepository/blob/1.x/src/Interceptor/DonutCacheableResponseInterceptor.php": [
         "https://bearsunday.github.io/manuals/1.0/en/cache.html#event-driven-content"
     ],
     "https://github.com/bearsunday/BEAR.Resource/blob/1.x/src/Annotation/Embed.php": [
