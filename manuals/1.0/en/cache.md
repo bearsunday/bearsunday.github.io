@@ -491,7 +491,7 @@ CDN's edge actually propagated it). Recording is off by default. Installing
 `DevQueryRepositoryLogModule` turns it on; installing it alone does not change cache behavior.
 
 The log can share one tree with the record of resource requests. With the wiring in
-[Event Sourcing](https://bearsunday.github.io/manuals/1.0/en/event-sourcing.html)'s "One tree with
+[Event Sourcing](event-sourcing.html)'s "One tree with
 BEAR.QueryRepository", each cache decision (hit or miss, save, invalidation) nests inside the
 `resource_request` that caused it, so one request reads in causal order: the resources it called
 and what the cache decided for each. The `bear-observe` skill below sets this wiring up.
@@ -516,7 +516,7 @@ With the pool left at `QueryRepositoryModule`'s default `NullAdapter`, every GET
 the log never shows a hit. Override with `StoragePdoModule` (e.g. SQLite) or `StorageRedisEnvModule`
 in development too, or bind a persistent adapter (such as `FilesystemAdapter`) to `ResourceObjectPool`.
 
-Run one request and its session is written to `latest.json`. Render it as a tree:
+Run one request and its session is written to `latest.json`. Earlier sessions stay beside it as timestamped files; the newest 100 are kept, and `keep:` changes the count. Render a session as a tree:
 
 ```bash
 vendor/bin/stree var/log/{context}/query-repository/latest.json
