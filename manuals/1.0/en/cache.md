@@ -73,6 +73,8 @@ To depend on each row of a list, name the top-level body key that holds the rows
 
 Template variables are read from the rows named by `key`, then from the top level of the body `onGet()` returns, then from the arguments of the request. An argument bound by `#[ResourceParam]` is not read back, so put its value in the body. A declaration that cannot expand fails the GET with `DependsOnNotExpandable`, storing nothing.
 
+A `#[DependsOn]`, `#[Purge]`, or `#[Refresh]` URI must carry each required `onGet()` parameter of the resource it names, including a class parameter without a default and a required field of an `#[Input]` object. Without one, `TemplateLacksRequiredParameter` is thrown when the declaration is first read.
+
 Dependencies are transitive: an entry also carries the tags of what its dependencies depend on, cached or not, so a write to any of them invalidates it. What a resource read through `#[ResourceParam]` depends on is carried in the same way. When what a dependency depends on cannot be read, for example because its `onGet()` takes a web context parameter such as `#[CookieParam]`, or because its constructor throws when there is no signed-in user, the response is sent with `Cache-Control: no-store` and is not stored.
 
 Requires `bear/query-repository` 1.21 or later.

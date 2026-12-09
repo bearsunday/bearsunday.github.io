@@ -73,6 +73,8 @@ class ChannelEntries extends ResourceObject
 
 テンプレート変数は、`key`で指定した行、`onGet()`が返す`body`の最上位、リクエストの引数の順に読みます。`#[ResourceParam]`で束縛した引数は読み戻さないので、その値は`body`に入れてください。展開できない宣言があると、GETは`DependsOnNotExpandable`で失敗し、何も保存されません。
 
+`#[DependsOn]`、`#[Purge]`、`#[Refresh]`のURIには、指定するリソースの`onGet()`の必須の引数を、既定値のないクラス型の引数や`#[Input]`オブジェクトの必須のフィールドも含めて入れてください。欠けていると、宣言を最初に読んだときに`TemplateLacksRequiredParameter`が投げられます。
+
 依存は推移的です。エントリは依存先がさらに依存するもののタグも、キャッシュ対象かどうかに関わらず持つので、そのどれへの書き込みでも無効化されます。`#[ResourceParam]`で読むリソースが依存するものも同じように持ちます。依存先が何に依存しているかを読めない場合、たとえば依存先の`onGet()`が`#[CookieParam]`のようなWebコンテキストの引数を取る場合や、ログインしていないと依存先のコンストラクタが例外を投げる場合は、レスポンスは`Cache-Control: no-store`で送られ、保存されません。
 
 `bear/query-repository` 1.21以降が必要です。
