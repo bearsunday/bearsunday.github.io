@@ -35,7 +35,9 @@ Content caching has dependency issues. If content A depends on content B, and B 
 
 BEAR.Sunday solves this problem by having each resource hold the URI of dependent resources as tags. When a resource embedded with `#[Embed]` is modified, the cache and ETag of the resources that hold it as a dependency are invalidated, and cache regeneration occurs for the next request.
 
-This dependency is registered only when the resource embedded with `#[Embed]` is itself made cacheable, for example with `#[Cacheable]`, or declares `#[DependsOn]` (see below). A resource with neither, read in `onGet()`, is not a dependency: its tag does not reach the page's entries. If that resource is also rendered as a hole, purging its URI drops the stored view, and the next request recomposes the page from the template. Give such a resource a cache attribute. A value fetched eagerly with `$this->resource->get()` is not tracked either.
+A resource embedded with `#[Embed]` that runs before the page is stored, for example because the page's `onGet()` reads it, is a dependency of the page, cached or not: a write to it, or a purge of its URI, invalidates the page. A hole has not run when the page is stored and does not reach the stored template.
+
+Dependencies and holes are found at the top level of the body, where `#[Embed]` puts the request. A request that `onGet()` moves into a nested array, replaces or removes is neither. On a `#[CacheableResponse]` or `#[DonutCache]` page, a request in a nested array runs while the template renders, and its output is written into the stored template: its changes do not reach the page, and any per-user content in it is served to every visitor. To make a list of requests from data, build it in a `#[Cacheable]` child resource that keeps the requests at the top level of its own body, and embed that child.
 
 How an embedded resource is used determines the behavior (see [Donut Cache](#donut-cache) below for holes):
 
@@ -43,7 +45,7 @@ How an embedded resource is used determines the behavior (see [Donut Cache](#don
 |---|---|---|
 | Per-user content (no shared cache) | a non-cacheable resource rendered as a hole on a `#[DonutCache]` page | that hole alone re-runs on every HIT |
 | Shared content that changes on an event | a cacheable resource rendered as a hole (never read in `onGet()`) | the shell is recomposed from the stored template |
-| A value the page's own `onGet()` reads | a cacheable resource becomes a dependency | the whole stored entry is dropped and the next GET is a fresh miss |
+| A value the page's own `onGet()` reads | the embedded resource becomes a dependency | the whole stored entry is dropped and the next GET is a fresh miss |
 
 ### #[DependsOn]
 
@@ -65,15 +67,17 @@ class ChannelEntries extends ResourceObject
 }
 ```
 
-`#[DependsOn]` only adds the tag; the named URI still needs its own write to invalidate it — either because it is itself `#[Cacheable]`, or through a `#[Purge]`/`#[Refresh]` that names it.
+A write to the named URI, or a `#[Purge]`/`#[Refresh]` that names it, invalidates this resource, whether or not the named resource is cached.
 
-The attribute can also be placed on a row class read from a list: each public property becomes a template variable, and every row found in the body expands the URI once. The body is walked through arrays and public properties only, so rows inside a `Traversable` such as a collection or a `Generator` are not found.
+To depend on each row of a list, name the top-level body key that holds the rows with `key`: `#[DependsOn(uri: 'app://self/article?id={id}', key: 'articles')]` with `$this->body['articles'] = [['id' => 1], ['id' => 2]]` depends on `?id=1` and `?id=2`. Alternatively, a row resource can name its list with `#[Link(rel: 'collection', href: 'app://self/articles')]` on its `onGet()`; a write to the row then purges the list, which needs no `#[DependsOn]` for its rows.
 
-Two more limits apply: an argument bound by `#[ResourceParam]` is read back from the request query rather than from the binding, so a declaration without a default fails and one with a default silently expands from the default instead of the bound value; and a declaration that cannot expand fails the GET with `DependsOnNotExpandable`, storing nothing.
+Template variables are read from the rows named by `key`, then from the top level of the body `onGet()` returns, then from the arguments of the request. An argument bound by `#[ResourceParam]` is not read back, so put its value in the body. A declaration that cannot expand fails the GET with `DependsOnNotExpandable`, storing nothing.
 
-A non-cached resource in between passes on only URIs declared with `#[DependsOn]` (its own, and those of the requests below it that ran), not a cacheable grandchild's own tag further down. Declare the grandchild's URI on the resource in between as well, or make that resource `#[Cacheable]`, to have the invalidation reach the top.
+A `#[DependsOn]`, `#[Purge]`, or `#[Refresh]` URI must carry each required `onGet()` parameter of the resource it names, including a class parameter without a default and a required field of an `#[Input]` object. Without one, `TemplateLacksRequiredParameter` is thrown when the declaration is first read.
 
-Requires `bear/query-repository` 1.20 or later.
+Dependencies are transitive: an entry also carries the tags of what its dependencies depend on, cached or not, so a write to any of them invalidates it. What a resource read through `#[ResourceParam]` depends on is carried in the same way. When what a dependency depends on cannot be read, for example because its `onGet()` takes a web context parameter such as `#[CookieParam]`, or because its constructor throws when there is no signed-in user, the response is sent with `Cache-Control: no-store` and is not stored.
+
+Requires `bear/query-repository` 1.21 or later.
 
 ## Donut Cache
 
@@ -168,6 +172,7 @@ Either approach applies all the features described in the overview. Because even
 What a cache attribute stores is shared with every visitor, so put per-user values in a non-cacheable resource rendered as a hole on a `#[DonutCache]` page. QueryRepository inspects only the response's own `Cache-Control`. A per-user value that reaches the cached output by any other route is stored and served to every later visitor:
 
 * a value of an embedded resource read in `onGet()`
+* an embedded request placed inside an array in the body that the template prints (it is written into the template instead of becoming a hole)
 * a value received through `#[ResourceParam]`
 * a value generated in the template (for example a Twig function)
 
