@@ -182,7 +182,7 @@ Workflowテストは HTTPテストに継承され、1つのコードでPHPとHTT
 
 ### ストーリーテスト
 
-[BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 以降のストーリーテストは、ワークフローを 1 本の URI で書きます。URI の `#link=type:rel?query` に辿るリンクを順に並べ、最後に着いたページのステータスコード、パス、ボディを確かめます。
+[BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 以降のストーリーテストは、ワークフローを 1 本の URI で書きます。`#[Link]` で宣言したリンクを URI の `#link=type:rel?query`（[URIのリンク](resource_link.html#links-in-the-uri)）に辿る順に並べ、最後に着いたページのステータスコード、パス、ボディを確かめます。
 
 ストーリーは `tests/Story/Stories.php` のデータプロバイダに、値だけの配列で書きます。
 
@@ -219,9 +219,9 @@ final class Stories
 }
 ```
 
-`description`・`flow`・`notes` はテストでは確かめず、後で述べる `vendor/bin/story-docs` がストーリーのページに載せます。`flow` は行が辿るユーザーストーリー（ALPS プロファイルの `flow-*` タグ）で、`notes` は役割やヘルプページのように、ページを読む人に伝えたいことを 1 行の Markdown で書きます。
+`description`・`flow`・`notes` は省略できます。テストでは確かめず、後で述べる `vendor/bin/story-docs` がストーリーのページに載せます。`flow` には、行が辿るユーザーストーリーとして ALPS プロファイルに付けた `flow-*` タグを書きます。`notes` には役割やヘルプページのように、ページを読む人に伝えたいことを 1 行の Markdown で書きます。
 
-テストは `AbstractStoryTest` を継承し、各行を `assertStory()` で確かめます。
+テストは `AbstractStoryTest` を継承し、各行を `assertStory()` で確かめます。確かめない `description`・`flow`・`notes` は、`mixed ...$meta` で受けて捨てます（PHPUnit 11.5 以降）。
 
 ```php
 <?php
@@ -247,13 +247,85 @@ class ResourceStoryTest extends AbstractStoryTest
 }
 ```
 
-同じ行を 3 通りに流せます。
+#### golden との照合
 
-* `StoryResource` はアプリケーションを同じプロセスで動かし、辿った過程のセマンティックログを承認済みの golden ファイル（`tests/Story/golden/*.stree.txt`）と照合します。違いがあれば `var/tmp/story-received/` に書き出して失敗するので、中身を確かめて `vendor/bin/story-accept` で golden にします。
-* `newResource()` が `HttpResource::create()` を返すと、組み込みサーバーに HTTP でリクエストし、HAL の `_links` を辿ります。各ステップの `curl` コマンドとレスポンスは、ストーリーごとのログファイルに記録できます。
-* HTML を返すエントリーポイントを `HttpResource::create()` に渡すと、ページの `<a>` と `<form>` を辿ります。
+`StoryResource` はアプリケーションを PHPUnit と同じプロセスで動かし、ストーリーが通ったリソースリクエストとその応答を 1 本の木に記録します（セマンティックログ）。`assertStory()` は最後のページを確かめたあと、この木を `tests/Story/golden/` に置いた承認済みの木（golden）と比べます。上の行の golden は、行のキー（ストーリー名）から作る `index-follows-goindex-link.stree.txt` です。
 
-`vendor/bin/story-docs` は、ストーリー、golden、HTTP ログから Markdown のストーリードキュメントを生成します。PHPUnit 10.5 での引数の受け方を含め、詳しくは [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) を参照してください。
+```text
+link_request get 'page://self/index#link=self:goIndex'
+├── uri: page://self/index
+├── method: GET
+├── links[0]: self:goIndex
+├── resource_request get 'page://self/index'
+│   ├── uri: page://self/index
+│   ├── method: GET
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request get 'page://self/index?name=BEAR'
+│   ├── uri: page://self/index
+│   ├── method: GET
+│   ├── params.name: BEAR
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]
+```
+
+2 本目の `resource_request` が `goIndex` リンクの行き先です。最後のページが同じでも、途中で呼ぶリソース、渡す値、返るステータスコードが変われば失敗します。`durationMs` のように実行ごとに変わる値とプロジェクトのパスは、伏せて記録されます。
+
+golden はテストが書き換えません。新しい行には golden がないので、初めて流すと失敗します。木が変わったときも同じで、テストは今回の木を `var/tmp/story-received/` に書き出して失敗します。
+
+```bash
+vendor/bin/phpunit tests/Story
+cat var/tmp/story-received/index-follows-goindex-link.stree.txt
+vendor/bin/story-accept
+```
+
+書き出された木を読み、意図した手順なら `vendor/bin/story-accept` で `tests/Story/golden/` に移して、golden も commit します。意図しない変化なら、受け入れずにコードを直します。
+
+#### HTTP で流す
+
+`newResource()` が `HttpResource::create()` を返すと、同じ行を組み込みサーバーへの HTTP リクエストで流します。ルーターやリダイレクトを含め、実際の HTTP で同じ道筋を辿れることを確かめられます。golden とは比べません。代わりに `storyLog()` の返すパスを渡すと、各ステップの `curl` コマンドと、ヘッダーや `Set-Cookie` を含む生の応答が、ストーリーごとのログファイル（下の例では `tests/Http/log/http/index-follows-goindex-link.log`）に残ります。
+
+```php
+<?php
+use BEAR\Dev\Http\HttpResource;
+use BEAR\Resource\ResourceInterface;
+
+class HttpStoryTest extends ResourceStoryTest
+{
+    protected function newResource(): ResourceInterface
+    {
+        return HttpResource::create(
+            dirname(__DIR__) . '/Http/index.php',
+            $this->storyLog(dirname(__DIR__) . '/Http/log/http'),
+        );
+    }
+}
+```
+
+`HttpResource::create()` に渡すエントリーポイント（上の例では `tests/Http/index.php`）は、`public/index.php` のようにコンテキストを指定してアプリケーションを起動するファイルです。
+
+```php
+<?php
+use MyVendor\MyProject\Bootstrap;
+
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
+exit((new Bootstrap())('hal-app', $GLOBALS, $_SERVER));
+```
+
+HAL を返すコンテキスト（`hal-app`）なら、`#link=` に並べたリンクを `_links` から探します。
+
+`html-app` のように HTML を返すコンテキストで起動するエントリーポイントを渡すと、`<a>` を GET で、`<form>` を POST で辿り、hidden の値（CSRF トークンなど）を送って、Cookie を引き継ぎます。HTML の応答には配列のボディがないので、HTML で流すテストは `ResourceStoryTest` を継承せずに `AbstractStoryTest` を継承し、`assertStory($uri, $code, $path)` を呼びます。例は [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing#running-stories-over-html) にあります。
+
+#### ストーリードキュメント
+
+ストーリーテストを流したあとに `vendor/bin/story-docs` を実行すると、ストーリー、golden、HTTP ログから、`docs/stories/` に一覧の `index.md` とストーリーごとのページを Markdown で生成します。PHPUnit 10.5 での引数の受け方を含め、詳しくは [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) を参照してください。
 
 ## 良いテストのために
 

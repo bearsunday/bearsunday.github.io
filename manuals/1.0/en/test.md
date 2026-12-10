@@ -178,7 +178,7 @@ Workflow tests are inherited from HTTP tests and are tested at both the PHP and 
 
 ### Story Test
 
-Story tests in [BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 and later write a workflow as one URI. The `#link=type:rel?query` fragment of the URI lists the links to follow in order, and the test checks the status code, path and body of the page it ends on.
+Story tests in [BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 and later write a workflow as one URI. The `#link=type:rel?query` fragment of the URI lists the links declared with `#[Link]` in the order to follow them ([Links in the URI](resource_link.html#links-in-the-uri)), and the test checks the status code, path and body of the page it ends on.
 
 Stories are rows of plain arrays in a data provider, `tests/Story/Stories.php`.
 
@@ -215,9 +215,9 @@ final class Stories
 }
 ```
 
-The test does not check `description`, `flow` and `notes`; `vendor/bin/story-docs`, described below, puts them on the story page. `flow` is the user story the row walks (a `flow-*` tag of the ALPS profile), and `notes` holds one-line Markdown for the reader of the page, such as the role or a help page.
+`description`, `flow` and `notes` are optional. The test does not check them; `vendor/bin/story-docs`, described below, puts them on the story page. `flow` names the user story the row walks, by the `flow-*` tag given to it in the ALPS profile. `notes` holds one-line Markdown for the reader of the page, such as the role or a help page.
 
-A test extends `AbstractStoryTest` and checks each row with `assertStory()`.
+A test extends `AbstractStoryTest` and checks each row with `assertStory()`. It takes `description`, `flow` and `notes`, which it does not check, as `mixed ...$meta` and discards them (PHPUnit 11.5 and later).
 
 ```php
 <?php
@@ -243,13 +243,85 @@ class ResourceStoryTest extends AbstractStoryTest
 }
 ```
 
-The same rows run three ways:
+#### Comparing with the Golden File
 
-* `StoryResource` runs the application in process and compares the Semantic Log of the steps with an approved golden file (`tests/Story/golden/*.stree.txt`). On a difference the test writes the new tree to `var/tmp/story-received/` and fails; review it and promote it with `vendor/bin/story-accept`.
-* When `newResource()` returns `HttpResource::create()`, the test sends HTTP requests to a built-in server and follows the HAL `_links`. The `curl` command and the response of each step can be logged to a file per story.
-* Given an entry point that returns HTML, `HttpResource::create()` follows the `<a>` and `<form>` of each page.
+`StoryResource` runs the application in the PHPUnit process and records the resource requests of the story and their responses as one tree (the Semantic Log). After checking the end page, `assertStory()` compares this tree with the approved tree in `tests/Story/golden/` (the golden file). The golden file of the row above is `index-follows-goindex-link.stree.txt`, named after the row key (the story name).
 
-`vendor/bin/story-docs` generates Markdown Story Docs from the stories, the golden files and the HTTP logs. See [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) for details, including the parameters to declare on PHPUnit 10.5.
+```text
+link_request get 'page://self/index#link=self:goIndex'
+├── uri: page://self/index
+├── method: GET
+├── links[0]: self:goIndex
+├── resource_request get 'page://self/index'
+│   ├── uri: page://self/index
+│   ├── method: GET
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+├── resource_request get 'page://self/index?name=BEAR'
+│   ├── uri: page://self/index
+│   ├── method: GET
+│   ├── params.name: BEAR
+│   ├── replayable: true
+│   └── close resource_response
+│       ├── code: 200
+│       └── durationMs: [volatile]
+└── close link_response
+    ├── code: 200
+    └── durationMs: [volatile]
+```
+
+The second `resource_request` is the target of the `goIndex` link. Even when the end page is the same, the test fails if a resource called on the way, a value sent or a status code returned changes. Values that change on every run, such as `durationMs`, and the project path are masked in the tree.
+
+Tests never modify golden files. A new row has no golden file, so its first run fails. The same happens when the tree changes: the test writes the new tree to `var/tmp/story-received/` and fails.
+
+```bash
+vendor/bin/phpunit tests/Story
+cat var/tmp/story-received/index-follows-goindex-link.stree.txt
+vendor/bin/story-accept
+```
+
+Read the written tree. If the steps are what you intended, move it to `tests/Story/golden/` with `vendor/bin/story-accept` and commit the golden file. If the change is unintended, fix the code instead of accepting it.
+
+#### Running over HTTP
+
+When `newResource()` returns `HttpResource::create()`, the same rows run as HTTP requests to a built-in server. This checks that the same path can be followed over real HTTP, including the router and redirects. The tree is not compared with a golden file. Instead, pass the path `storyLog()` returns, and each story gets a log file with the `curl` command of every step and the raw response, including the headers and `Set-Cookie` (in the example below, `tests/Http/log/http/index-follows-goindex-link.log`).
+
+```php
+<?php
+use BEAR\Dev\Http\HttpResource;
+use BEAR\Resource\ResourceInterface;
+
+class HttpStoryTest extends ResourceStoryTest
+{
+    protected function newResource(): ResourceInterface
+    {
+        return HttpResource::create(
+            dirname(__DIR__) . '/Http/index.php',
+            $this->storyLog(dirname(__DIR__) . '/Http/log/http'),
+        );
+    }
+}
+```
+
+The entry point passed to `HttpResource::create()` (`tests/Http/index.php` in the example above) is a file that boots the application in a context, like `public/index.php`.
+
+```php
+<?php
+use MyVendor\MyProject\Bootstrap;
+
+require dirname(__DIR__, 2) . '/vendor/autoload.php';
+exit((new Bootstrap())('hal-app', $GLOBALS, $_SERVER));
+```
+
+With a context that returns HAL (`hal-app`), the test looks up the links named in `#link=` in `_links`.
+
+Given an entry point that boots a context returning HTML, such as `html-app`, the test follows `<a>` with GET and `<form>` with POST, sending the hidden values (such as a CSRF token) and keeping the cookies. An HTML response has no array body, so a test over HTML extends `AbstractStoryTest` instead of `ResourceStoryTest` and calls `assertStory($uri, $code, $path)`. See [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing#running-stories-over-html) for an example.
+
+#### Story Docs
+
+After the story tests have run, `vendor/bin/story-docs` generates Markdown Story Docs from the stories, the golden files and the HTTP logs: an `index.md` and a page per story in `docs/stories/`. See [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) for details, including the parameters to declare on PHPUnit 10.5.
 
 ## For Better Tests
 
