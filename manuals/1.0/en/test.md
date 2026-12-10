@@ -176,6 +176,81 @@ Resource testing is an input/output test for each endpoint. Hypermedia tests, on
 
 Workflow tests are inherited from HTTP tests and are tested at both the PHP and HTTP levels in a single code. HTTP testing is done with `curl` and the request/response is logged in a log file.
 
+### Story Test
+
+Story tests in [BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 and later write a workflow as one URI. The `#link=type:rel?query` fragment of the URI lists the links to follow in order, and the test checks the status code, path and body of the page it ends on.
+
+Stories are rows of plain arrays in a data provider, `tests/Story/Stories.php`.
+
+```php
+<?php
+/**
+ * @psalm-type Story = array{
+ *     uri: string,
+ *     code: int,
+ *     path: string,
+ *     body: array<string, mixed>,
+ *     description?: string,
+ *     flow?: string|list<string>,
+ *     notes?: array<string, string>
+ * }
+ */
+final class Stories
+{
+    /** @return array<string, Story> */
+    public static function followable(): array
+    {
+        return [
+            'index follows goIndex link' => [
+                'uri' => 'page://self/index#link=self:goIndex',
+                'code' => 200,
+                'path' => '/index',
+                'body' => ['greeting' => 'Hello BEAR'],
+                'description' => 'Starts at the index page and follows its goIndex link.',
+                'flow' => 'flow-greeting',
+                'notes' => ['role' => 'Guest'],
+            ],
+        ];
+    }
+}
+```
+
+The test does not check `description`, `flow` and `notes`; `vendor/bin/story-docs`, described below, puts them on the story page. `flow` is the user story the row walks (a `flow-*` tag of the ALPS profile), and `notes` holds one-line Markdown for the reader of the page, such as the role or a help page.
+
+A test extends `AbstractStoryTest` and checks each row with `assertStory()`.
+
+```php
+<?php
+use BEAR\Dev\Story\AbstractStoryTest;
+use BEAR\Dev\Story\StoryResource;
+use BEAR\Resource\ResourceInterface;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+
+class ResourceStoryTest extends AbstractStoryTest
+{
+    protected function newResource(): ResourceInterface
+    {
+        return StoryResource::create('MyVendor\MyProject');
+    }
+
+    /** @param array<string, mixed> $body */
+    #[DataProviderExternal(Stories::class, 'followable')]
+    public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
+    {
+        unset($meta);
+        $this->assertStory($uri, $code, $path, $body);
+    }
+}
+```
+
+The same rows run three ways:
+
+* `StoryResource` runs the application in process and compares the Semantic Log of the steps with an approved golden file (`tests/Story/golden/*.stree.txt`). On a difference the test writes the new tree to `var/tmp/story-received/` and fails; review it and promote it with `vendor/bin/story-accept`.
+* When `newResource()` returns `HttpResource::create()`, the test sends HTTP requests to a built-in server and follows the HAL `_links`. The `curl` command and the response of each step can be logged to a file per story.
+* Given an entry point that returns HTML, `HttpResource::create()` follows the `<a>` and `<form>` of each page.
+
+`vendor/bin/story-docs` generates Markdown Story Docs from the stories, the golden files and the HTTP logs. See [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) for details, including the parameters to declare on PHPUnit 10.5.
+
 ## For Better Tests
 
 * Test the interface, not the implementation.

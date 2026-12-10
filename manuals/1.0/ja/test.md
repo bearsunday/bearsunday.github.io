@@ -180,6 +180,81 @@ public function testBindSpy(): void
 
 Workflowテストは HTTPテストに継承され、1つのコードでPHPとHTTP双方のレベルでテストされます。その際HTTPのテストは`curl`で行われ、そのリクエスト・レスポンスはログファイルに記録されます。
 
+### ストーリーテスト
+
+[BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 以降のストーリーテストは、ワークフローを 1 本の URI で書きます。URI の `#link=type:rel?query` に辿るリンクを順に並べ、最後に着いたページのステータスコード、パス、ボディを確かめます。
+
+ストーリーは `tests/Story/Stories.php` のデータプロバイダに、値だけの配列で書きます。
+
+```php
+<?php
+/**
+ * @psalm-type Story = array{
+ *     uri: string,
+ *     code: int,
+ *     path: string,
+ *     body: array<string, mixed>,
+ *     description?: string,
+ *     flow?: string|list<string>,
+ *     notes?: array<string, string>
+ * }
+ */
+final class Stories
+{
+    /** @return array<string, Story> */
+    public static function followable(): array
+    {
+        return [
+            'index follows goIndex link' => [
+                'uri' => 'page://self/index#link=self:goIndex',
+                'code' => 200,
+                'path' => '/index',
+                'body' => ['greeting' => 'Hello BEAR'],
+                'description' => 'トップページから goIndex リンクを辿る',
+                'flow' => 'flow-greeting',
+                'notes' => ['role' => 'ゲスト'],
+            ],
+        ];
+    }
+}
+```
+
+`description`・`flow`・`notes` はテストでは確かめず、後で述べる `vendor/bin/story-docs` がストーリーのページに載せます。`flow` は行が辿るユーザーストーリー（ALPS プロファイルの `flow-*` タグ）で、`notes` は役割やヘルプページのように、ページを読む人に伝えたいことを 1 行の Markdown で書きます。
+
+テストは `AbstractStoryTest` を継承し、各行を `assertStory()` で確かめます。
+
+```php
+<?php
+use BEAR\Dev\Story\AbstractStoryTest;
+use BEAR\Dev\Story\StoryResource;
+use BEAR\Resource\ResourceInterface;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
+
+class ResourceStoryTest extends AbstractStoryTest
+{
+    protected function newResource(): ResourceInterface
+    {
+        return StoryResource::create('MyVendor\MyProject');
+    }
+
+    /** @param array<string, mixed> $body */
+    #[DataProviderExternal(Stories::class, 'followable')]
+    public function testStory(string $uri, int $code, string $path, array $body, mixed ...$meta): void
+    {
+        unset($meta);
+        $this->assertStory($uri, $code, $path, $body);
+    }
+}
+```
+
+同じ行を 3 通りに流せます。
+
+* `StoryResource` はアプリケーションを同じプロセスで動かし、辿った過程のセマンティックログを承認済みの golden ファイル（`tests/Story/golden/*.stree.txt`）と照合します。違いがあれば `var/tmp/story-received/` に書き出して失敗するので、中身を確かめて `vendor/bin/story-accept` で golden にします。
+* `newResource()` が `HttpResource::create()` を返すと、組み込みサーバーに HTTP でリクエストし、HAL の `_links` を辿ります。各ステップの `curl` コマンドとレスポンスは、ストーリーごとのログファイルに記録できます。
+* HTML を返すエントリーポイントを `HttpResource::create()` に渡すと、ページの `<a>` と `<form>` を辿ります。
+
+`vendor/bin/story-docs` は、ストーリー、golden、HTTP ログから Markdown のストーリードキュメントを生成します。PHPUnit 10.5 での引数の受け方を含め、詳しくは [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) を参照してください。
+
 ## 良いテストのために
 
 * 実装ではなく、インターフェイスをテストします。
