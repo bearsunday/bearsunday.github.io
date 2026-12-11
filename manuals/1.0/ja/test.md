@@ -327,6 +327,8 @@ HAL を返すコンテキスト（`hal-app`）なら、`#link=` に並べたリ�
 
 ストーリーテストを流したあとに `vendor/bin/story-docs` を実行すると、ストーリー、golden、HTTP ログから、`docs/stories/` に一覧の `index.md` とストーリーごとのページを Markdown で生成します。PHPUnit 10.5 での引数の受け方を含め、詳しくは [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) を参照してください。
 
+実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
+
 ## 良いテストのために
 
 * 実装ではなく、インターフェイスをテストします。

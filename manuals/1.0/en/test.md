@@ -323,6 +323,8 @@ Given an entry point that boots a context returning HTML, such as `html-app`, th
 
 After the story tests have run, `vendor/bin/story-docs` generates Markdown Story Docs from the stories, the golden files and the HTTP logs: an `index.md` and a page per story in `docs/stories/`. See [Story Testing](https://bearsunday.github.io/BEAR.DevTools/story-testing) for details, including the parameters to declare on PHPUnit 10.5.
 
+For a working example, see the [Story Docs of BeMart](https://be-framework.github.io/BeMart/stories/), a shop application whose stories are written in Japanese.
+
 ## For Better Tests
 
 * Test the interface, not the implementation.
