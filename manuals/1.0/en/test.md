@@ -325,6 +325,8 @@ After the story tests have run, `vendor/bin/story-docs` generates Markdown Story
 
 For a working example, see the [Story Docs of BeMart](https://be-framework.github.io/BeMart/stories/), a shop application whose stories are written in Japanese.
 
+To build an application starting from user stories, follow the [story-driven tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md) in BEAR.Kata (in Japanese). It builds a ToDo application in ten chapters, deriving the ALPS profile, the schemas and the resources from prose stories, and ends with story tests.
+
 ## For Better Tests
 
 * Test the interface, not the implementation.

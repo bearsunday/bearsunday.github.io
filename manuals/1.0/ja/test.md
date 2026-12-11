@@ -329,6 +329,8 @@ HAL を返すコンテキスト（`hal-app`）なら、`#link=` に並べたリ�
 
 実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
 
+ユーザーストーリーからアプリケーションを組み立てる手順は、BEAR.Kata の[ストーリー駆動チュートリアル](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md)で学べます。ToDo アプリを例に、散文のストーリーから ALPS、スキーマ、リソースを導き、ストーリーテストまでを 10 章で進めます。
+
 ## 良いテストのために
 
 * 実装ではなく、インターフェイスをテストします。
