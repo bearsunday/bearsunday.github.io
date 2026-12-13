@@ -71,13 +71,13 @@ A transition. Its `tag` points to the flow above.
 | `done` | 列を持たない。`completedAt` が `null` でなければ `true`。 |
 ```
 
-### Screen Sketches
+### Semantic Wireframe
 
-This is the sketch you approve. It displays the HTML [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) with the ALPS name next to each item. Approved sketches are kept in `mock/approved/`.
+A wireframe that shows the semantic structure with ALPS IDs, for the developer to check. It displays the HTML [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) with the ID next to each item.
 
-<img src="/images/screen/agent-coding/todo-sketch.png" alt="Screen sketch of the todo list, each item labeled with its ALPS name" style="max-width: 100%; height: auto; border: 1px solid #ddd;" />
+<img src="/images/screen/agent-coding/todo-sketch.png" alt="Semantic wireframe of the todo list, each item labeled with its ALPS ID" style="max-width: 100%; height: auto; border: 1px solid #ddd;" />
 
-Each `class` in the mock is an ALPS name.
+Each `class` in the mock is an ALPS ID.
 
 ```html
           <form method="get" action="todo.html" class="doCompleteTodo">
@@ -90,10 +90,14 @@ Each `class` in the mock is an ALPS name.
 
 ### Fake Data
 
-[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) holds records with realistic values, one record per line.
+[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) holds examples of Fake data. It is in JSONL, one record per line.
 
 ```json
 {"todoId":"d447aebc-2c14-4666-9879-41d2f4d6914a","listId":1,"title":"見積もりを送る","note":"午前中に済ませる","dueDate":"2026-01-05","priority":"normal","completedAt":null}
+{"todoId":"0695fd34-0301-4957-b5eb-fd9ddb250981","listId":1,"title":"週報を書く","note":"忘れると延滞金がかかる","dueDate":"2026-02-01","priority":"high","completedAt":null}
+{"todoId":"18fcf2eb-6b58-4e30-a1da-643a49fedea9","listId":1,"title":"請求書を確認する","note":"忘れると延滞金がかかる","dueDate":null,"priority":"normal","completedAt":null}
+{"todoId":"4aae8bbd-d232-476b-9e36-04f37b3fc5f8","listId":1,"title":"会議室を予約する","note":"午前中に済ませる","dueDate":"2026-02-06","priority":"normal","completedAt":null}
+{"todoId":"55112983-2258-493b-a80d-20f1a7f92b08","listId":1,"title":"議事録をまとめる","note":null,"dueDate":null,"priority":"normal","completedAt":"2026-01-02T17:34:30Z"}
 ```
 
 ### JSON Schema
@@ -199,7 +203,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ### Template
 
-[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) is the HTML of a page. It carries the same `class` names as the screen sketch.
+[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) is the HTML of a page. It carries the same `class` names as the wireframe.
 
 {% raw %}
 ```html
@@ -214,9 +218,9 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 Story Docs has a page for each story. A story that is also followed through HTML gets screenshots of the screens as built. It is not committed; a command generates it again. For a working example, see the [Story Docs of BeMart](https://be-framework.github.io/BeMart/stories/).
 
-The approved screen sketch is on the left, and the screen as built is on the right.
+The semantic wireframe is on the left, and the screen as built is on the right.
 
 <div style="display: flex; gap: 8px; align-items: flex-start;">
-<img src="/images/screen/agent-coding/todo-sketch.png" alt="Approved screen sketch of the todo list" style="width: 49%; height: auto; border: 1px solid #ddd;" />
+<img src="/images/screen/agent-coding/todo-sketch.png" alt="Semantic wireframe of the todo list" style="width: 49%; height: auto; border: 1px solid #ddd;" />
 <img src="/images/screen/agent-coding/todo-page.png" alt="The todo list page as built" style="width: 49%; height: auto; border: 1px solid #ddd;" />
 </div>

@@ -71,13 +71,13 @@ permalink: /manuals/1.0/ja/agent-coding-artifacts.html
 | `done` | 列を持たない。`completedAt` が `null` でなければ `true`。 |
 ```
 
-### 画面の絵
+### セマンティックワイヤーフレーム
 
-利用者が承認する絵です。HTML の [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) を、項目ごとに ALPS の名前を添えて表示します。承認した絵は `mock/approved/` に残ります。
+開発者が確認する、ALPS の ID で意味構造を表したワイヤーフレームです。HTML の [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) に、項目ごとの ID を添えて表示します。
 
-<img src="/images/screen/agent-coding/todo-sketch.png" alt="ToDo 一覧の画面の絵。項目ごとに ALPS の名前が付いている" style="max-width: 100%; height: auto; border: 1px solid #ddd;" />
+<img src="/images/screen/agent-coding/todo-sketch.png" alt="ToDo 一覧のセマンティックワイヤーフレーム。項目ごとに ALPS の ID が付いている" style="max-width: 100%; height: auto; border: 1px solid #ddd;" />
 
-mock の `class` が、ALPS の名前です。
+mock の `class` が、ALPS の ID です。
 
 ```html
           <form method="get" action="todo.html" class="doCompleteTodo">
@@ -90,10 +90,14 @@ mock の `class` が、ALPS の名前です。
 
 ### Fake データ
 
-[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) は、本物らしい値のレコードです。1 行が 1 件です。
+[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) は、Fake データの例を並べたものです。JSONL 形式で、1 行が 1 件です。
 
 ```json
 {"todoId":"d447aebc-2c14-4666-9879-41d2f4d6914a","listId":1,"title":"見積もりを送る","note":"午前中に済ませる","dueDate":"2026-01-05","priority":"normal","completedAt":null}
+{"todoId":"0695fd34-0301-4957-b5eb-fd9ddb250981","listId":1,"title":"週報を書く","note":"忘れると延滞金がかかる","dueDate":"2026-02-01","priority":"high","completedAt":null}
+{"todoId":"18fcf2eb-6b58-4e30-a1da-643a49fedea9","listId":1,"title":"請求書を確認する","note":"忘れると延滞金がかかる","dueDate":null,"priority":"normal","completedAt":null}
+{"todoId":"4aae8bbd-d232-476b-9e36-04f37b3fc5f8","listId":1,"title":"会議室を予約する","note":"午前中に済ませる","dueDate":"2026-02-06","priority":"normal","completedAt":null}
+{"todoId":"55112983-2258-493b-a80d-20f1a7f92b08","listId":1,"title":"議事録をまとめる","note":null,"dueDate":null,"priority":"normal","completedAt":"2026-01-02T17:34:30Z"}
 ```
 
 ### JSON Schema
@@ -199,7 +203,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ### テンプレート
 
-[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) は、ページの HTML です。画面の絵と同じ `class` を持ちます。
+[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) は、ページの HTML です。ワイヤーフレームと同じ `class` を持ちます。
 
 {% raw %}
 ```html
@@ -214,9 +218,9 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 Story Docs は、ストーリーごとのページです。HTML でもたどったストーリーには、できた画面のスクリーンショットが付きます。コミットせず、コマンドで作り直します。実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
 
-左が承認した画面の絵、右ができた画面です。
+左がセマンティックワイヤーフレーム、右ができた画面です。
 
 <div style="display: flex; gap: 8px; align-items: flex-start;">
-<img src="/images/screen/agent-coding/todo-sketch.png" alt="承認した ToDo 一覧の画面の絵" style="width: 49%; height: auto; border: 1px solid #ddd;" />
+<img src="/images/screen/agent-coding/todo-sketch.png" alt="ToDo 一覧のセマンティックワイヤーフレーム" style="width: 49%; height: auto; border: 1px solid #ddd;" />
 <img src="/images/screen/agent-coding/todo-page.png" alt="できた ToDo 一覧のページ" style="width: 49%; height: auto; border: 1px solid #ddd;" />
 </div>
