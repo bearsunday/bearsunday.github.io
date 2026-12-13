@@ -154,7 +154,7 @@ Referencing global values in resource or application classes is not recommended.
 ## Testing
 
 * Focus on resource tests using the resource client, and add tests for resource representations (HTML, etc.) when necessary.
-* Hypermedia tests preserve use cases as tests.
+* Hypermedia tests preserve use cases as tests. To have an agent build these tests and the application from user stories, see [Agent Coding](agent-coding.html) (Alpha).
 * `prod` is the context for production. Use the `prod` context in tests as little as possible, preferably not at all.
 
 ## HTML templates
