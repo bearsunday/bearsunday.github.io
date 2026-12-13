@@ -212,7 +212,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ## Generated Documents
 
-Story Docs has a page for each story, with screenshots of the screens as built. It is not committed; a command generates it again. For a working example, see the [Story Docs of BeMart](https://be-framework.github.io/BeMart/stories/).
+Story Docs has a page for each story. A story that is also followed through HTML gets screenshots of the screens as built. It is not committed; a command generates it again. For a working example, see the [Story Docs of BeMart](https://be-framework.github.io/BeMart/stories/).
 
 The approved screen sketch is on the left, and the screen as built is on the right.
 

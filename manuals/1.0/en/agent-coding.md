@@ -67,7 +67,7 @@ You keep more than code. What the four rows of the diagram leave all goes into t
 - **Shape of the data** — Fake data, JSON Schema, the read and write interfaces (`src/Query/`), and SQL with migrations
 - **Tests** — a test for each story (`tests/Story/Stories.php`), and a record of the links it followed (golden)
 - **Code** — resources and templates
-- **Generated documents** — a page for each story with screenshots (Story Docs). Not committed; a command generates them again
+- **Generated documents** — a page for each story (Story Docs). A story that is also followed through HTML gets screenshots of its screens. Not committed; a command generates them again
 
 The [Artifacts](agent-coding-artifacts.html) page shows what each of these looks like, with files from the ToDo application.
 

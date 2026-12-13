@@ -212,7 +212,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ## 生成する文書
 
-Story Docs は、ストーリーごとのページです。できた画面のスクリーンショットを載せます。コミットせず、コマンドで作り直します。実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
+Story Docs は、ストーリーごとのページです。HTML でもたどったストーリーには、できた画面のスクリーンショットが付きます。コミットせず、コマンドで作り直します。実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
 
 左が承認した画面の絵、右ができた画面です。
 
