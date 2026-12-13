@@ -7,63 +7,118 @@ permalink: /manuals/1.0/en/agent-coding.html
 
 # Agent Coding <sup style="font-size:0.5em; color:#666; font-weight:normal;">Alpha</sup>
 
-A coding agent turns the user stories a user writes into a BEAR.Sunday application. The agent follows the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata), and asks the user about the rules a story leaves out, or fills them in and says so. The user approves two things: the stories and the screens.
+You hand your user stories to a coding agent, and it builds a BEAR.Sunday application. The agent follows the ten steps of the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata).
 
-What you keep is more than code. Everything from the approved stories to the design, the shape of the data and the tests stays in the repository with the code. To change the application, you start by changing the stories.
+The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screen sketches.
 
 ## Flow
 
 ```mermaid
+---
+config:
+  flowchart:
+    nodeSpacing: 20
+    rankSpacing: 32
+    wrappingWidth: 400
+---
 flowchart TD
-  S[Stories] --> Q[Ask about or fill in missing rules]
-  Q --> A1{Approve the stories}
-  A1 --> P[ALPS and screen sketches]
-  P --> A2{Approve the screens}
-  A2 --> I[Implement with the Kata]
-  I --> T[Story tests]
-  T --> App[Working application]
+  U(["Your stories"]) --> A
+
+  subgraph A["Stories"]
+    direction LR
+    S1["1 Proofread<br/>stories.md"] --> OK1(("Approve"))
+  end
+
+  subgraph B["Design"]
+    direction LR
+    S2["2 Flows<br/>tags.html"] --> S3["3 ALPS and Kata<br/>alps.json / kata.md"] --> S4["4 Screen sketches<br/>mock/"] --> OK2(("Approve"))
+    S4 -.-> S3
+  end
+
+  subgraph C["Shape of the data"]
+    direction LR
+    S5["5 Fake data<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 Skeleton<br/>src/Resource/"]
+  end
+
+  subgraph D["Tests and implementation"]
+    direction LR
+    S8["8 Story tests<br/>Stories.php / golden"] --> S9["9 SQL and real DB<br/>var/db/sql/"] --> S10["10 Pages<br/>templates/"]
+  end
+
+  A --> B --> C --> D --> APP(["Working application and Story Docs"])
+  D -. "response shape" .-> C
+  D -. "left undecided" .-> B
+  D -. "a rule changes" .-> A
+
+  classDef approve fill:#fff3cd,stroke:#d39e00,stroke-width:2px,color:#333
+  class OK1,OK2 approve
 ```
 
-The diamonds are where the user approves.
+Solid lines go forward and dashed lines go back. The yellow circles are where the agent waits for your approval. The second line of each step is the file that step leaves.
+
+When a later step finds something left undecided, the agent goes back and fixes the earlier artifact. When a rule the user can see changes, it goes back to the stories and asks you to approve the changed rules again.
 
 ## What You Keep
 
-| Kind | Contents |
-|---|---|
-| Approved | The stories and rules (`stories.md`), and the screen sketches (`mock/approved/`) |
-| Design | The vocabulary of screens and transitions (`alps.json`), and the Kata used for each transition (`kata.md`) |
-| Shape of the data | SQL and migrations, and the JSON Schema of responses and input |
-| Tests | A test for each story, and a record of the links it followed |
-| Code | Resources and templates that follow the Kata |
+You keep more than code. What the four rows of the diagram leave all goes into the same repository as the application.
 
-The Kata procedure lists every artifact in the table "[成果物が生成か手書きか](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/story-driven.md#成果物が生成か手書きか)" (in Japanese).
+| Kind | What you keep |
+|---|---|
+| Stories | The approved stories, their rules, and what is out of scope (`stories.md`) |
+| Design | The purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screen sketches (`mock/approved/`) |
+| Shape of the data | Fake data, the JSON Schema of responses and input, and SQL with migrations |
+| Tests | Tests that run, for each story, the flows that succeed and the flows that are refused (`tests/Story/Stories.php`), and a record of the links they followed (golden) |
+| Code | Resources and templates |
+| Generated documents | A page for each story with screenshots (Story Docs). Not committed; a command generates them again |
+
+A change to the application also starts from the stories. Ask the agent for a change, and it edits `stories.md`, asks for your approval, and then updates the artifacts below it in order.
+
+## Writing Stories
+
+Write each story as one sentence in everyday words: "As (who), I want to (what), to (why)."
+
+- Put one want in each story.
+- If you know a rule, add it below the story (for example: two lists cannot have the same name).
+- Leave out screen layouts and technical words. Write only what you want to get.
+
+If a reason or a rule is missing, the agent fills it in, writes it to `stories.md`, and tells you what it added. The agent asks you only about who uses the application and about login. For a proofread example, see the [stories.md](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/stories.md) of the ToDo application (in Japanese).
 
 ## Getting Started
 
-The tutorial and the procedure are in Japanese; the agent reads them as they are.
+Open a coding agent in an empty directory, and give it the following text followed by your stories.
 
-1. Install the tools listed in the [prerequisites of the tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md#前提).
-2. Clone BEAR.Kata.
+```text
+Clone https://github.com/bearsunday/BEAR.Kata, read
+examples/apps/todo/tutorial/README.md and docs/ja/story-driven.md,
+and build a BEAR.Sunday application from the stories below.
+Build it in this directory, and install any tools that are missing.
 
-    ```bash
-    git clone https://github.com/bearsunday/BEAR.Kata.git
-    cd BEAR.Kata
-    ```
+# ToDo
 
-3. Open a coding agent in that directory, and give it the following sentence followed by your stories.
+I do not want to forget what I have to do.
 
-    ````text
-    Build a BEAR.Sunday application from the user stories below.
-    The way to build it is in examples/apps/todo/tutorial/README.md.
+- As a user, I want to sort my tasks into lists, to keep work and private tasks apart.
+- As a user, I want to give a todo a due date and a priority, to start it in time.
+- As a user, I want to mark a todo as done, to see how far I have come.
+```
 
-    ```
-    # Application name
+The agent clones BEAR.Kata and installs the tools. The tutorial and the procedure are written in Japanese; the agent reads them as they are. These are the tools it uses:
 
-    What the problem is.
+- PHP 8.5 or later, and Composer
+- [asd](https://github.com/alps-asd/app-state-diagram) 2.4.0 and `jq`
+- Headless Chrome (only for screenshots)
 
-    - As a ..., I want to ...
-    - As a ..., I want to ...
-    ```
-    ````
+After that, you do three things:
 
-The [story-driven tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md) describes each step in detail.
+1. Answer the questions about who uses the application and whether it needs login.
+2. Read `stories.md` and approve it.
+3. Look at the screen sketches and approve them.
+
+This start from an empty directory has not been tried end to end yet. If the agent gets stuck while cloning or installing, see the [prerequisites of the tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md#前提).
+
+## Details
+
+Both documents are in Japanese.
+
+- [Story-driven tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md) — builds the ToDo application in ten chapters. Steps 1 to 10 of the diagram correspond to the chapters.
+- [Procedure for agents](https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/story-driven.md) — the steps the agent follows, and the list of artifacts.
