@@ -7,7 +7,7 @@ permalink: /manuals/1.0/en/agent-coding.html
 
 # Agent Coding <sup style="font-size:0.5em; color:#666; font-weight:normal;">Alpha</sup>
 
-You hand your user stories to a coding agent, and it builds a BEAR.Sunday application. The agent follows the ten steps of the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata).
+You hand your user stories to a coding agent, and it builds a BEAR.Sunday application. The agent follows the ten steps of the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata). BEAR.Kata calls this way of working **story-driven**.
 
 The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screen sketches.
 
@@ -72,6 +72,31 @@ You keep more than code. What the four rows of the diagram leave all goes into t
 | Generated documents | A page for each story with screenshots (Story Docs). Not committed; a command generates them again |
 
 A change to the application also starts from the stories. Ask the agent for a change, and it edits `stories.md`, asks for your approval, and then updates the artifacts below it in order.
+
+## What the Tests Check
+
+A story test starts from a URI and moves on by following the links the application returns (hypermedia). When a screen or the API has no link to follow, the test fails. When it passes, you know a user can really walk through the story.
+
+The same tests run on three bases.
+
+| Base | How it runs | What it checks |
+|---|---|---|
+| Fake data | Calls the PHP resources directly | The final status code and page, values in the response, and the golden |
+| Real SQLite | Calls the same resources with a real database | The same, and that the golden matches the one from Fake data |
+| HTML | Starts an HTTP server and follows the links and forms of the pages | The final status code and page |
+
+The golden is approved text: a tree of the links a story followed, the requests it sent, and the status codes. A tree that changes fails the test, and does not become the golden until the agent reads it and approves it with `story-accept`.
+
+The tests do not check how pages look. People check that with the screen sketches and the screenshots in Story Docs.
+
+To write the tests by hand, see "Story Test" in [Test](test.html#story-test).
+
+> **How This Differs from Spec-Driven Development**
+>
+> As in spec-driven development, documents come before code, and a person approves them first. There are two differences.
+>
+> - People read only the stories and the screen sketches. The agent writes the design in ALPS and reports what it decided.
+> - The documents are not only for reading. Each story becomes a test that follows links, and implementation goes on until it passes. Story Docs are generated again from test runs, so they do not drift from the code.
 
 ## Writing Stories
 

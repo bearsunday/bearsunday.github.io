@@ -180,7 +180,7 @@ public function testBindSpy(): void
 
 Workflowテストは HTTPテストに継承され、1つのコードでPHPとHTTP双方のレベルでテストされます。その際HTTPのテストは`curl`で行われ、そのリクエスト・レスポンスはログファイルに記録されます。
 
-### ストーリーテスト
+### ストーリーテスト {#story-test}
 
 [BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 以降のストーリーテストは、ワークフローを 1 本の URI で書きます。`#[Link]` で宣言したリンクを URI の `#link=type:rel?query`（[URIのリンク](resource_link.html#links-in-the-uri)）に辿る順に並べ、最後に着いたページのステータスコード、パス、ボディを確かめます。
 
