@@ -85,7 +85,7 @@ The same tests run on three bases.
 | Real SQLite | Calls the same resources with a real database | The same, and that the golden matches the one from Fake data |
 | HTML | Starts an HTTP server and follows the links and forms of the pages | The final status code and page |
 
-The golden is approved text: a tree of the links a story followed, the requests it sent, and the status codes. A tree that changes fails the test, and does not become the golden until the agent reads it and approves it with `story-accept`.
+The golden is approved text: a tree of the links a story followed, the requests it sent, and the status codes. A tree that changes fails the test, and does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed, so a change to it shows up in the review diff.
 
 The tests do not check how pages look. People check that with the screen sketches and the screenshots in Story Docs.
 
