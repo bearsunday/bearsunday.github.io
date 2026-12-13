@@ -37,7 +37,7 @@ flowchart TD
 
   subgraph C["データの形"]
     direction LR
-    S5["5 Fake データ<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 骨組み<br/>src/Resource/"]
+    S5["5 Fake データ<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 骨組み<br/>src/Query/"]
   end
 
   subgraph D["テストと実装"]
