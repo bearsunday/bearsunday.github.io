@@ -62,14 +62,14 @@ When a later step finds something left undecided, the agent goes back and fixes 
 
 You keep more than code. What the four rows of the diagram leave all goes into the same repository as the application.
 
-| Kind | What you keep |
-|---|---|
-| Stories | The approved stories, their rules, and what is out of scope (`stories.md`) |
-| Design | The purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screen sketches (`mock/approved/`) |
-| Shape of the data | Fake data, the JSON Schema of responses and input, and SQL with migrations |
-| Tests | Tests that run, for each story, the flows that succeed and the flows that are refused (`tests/Story/Stories.php`), and a record of the links they followed (golden) |
-| Code | Resources and templates |
-| Generated documents | A page for each story with screenshots (Story Docs). Not committed; a command generates them again |
+- **Stories** — the approved stories, their rules, and what is out of scope (`stories.md`)
+- **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screen sketches (`mock/approved/`)
+- **Shape of the data** — Fake data, JSON Schema, the read and write interfaces (`src/Query/`), and SQL with migrations
+- **Tests** — a test for each story (`tests/Story/Stories.php`), and a record of the links it followed (golden)
+- **Code** — resources and templates
+- **Generated documents** — a page for each story with screenshots (Story Docs). Not committed; a command generates them again
+
+The [Artifacts](agent-coding-artifacts.html) page shows what each of these looks like, with files from the ToDo application.
 
 A change to the application also starts from the stories. Ask the agent for a change, and it edits `stories.md`, asks for your approval, and then updates the artifacts below it in order.
 
