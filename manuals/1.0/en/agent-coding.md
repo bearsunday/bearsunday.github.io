@@ -64,7 +64,7 @@ You keep more than code. What the four rows of the diagram leave all goes into t
 
 - **Stories** — the approved stories, their rules, and what is out of scope (`stories.md`)
 - **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screen sketches (`mock/approved/`)
-- **Shape of the data** — Fake data, JSON Schema, the read and write interfaces (`src/Query/`), and SQL with migrations
+- **Shape of the data** — Fake data, JSON Schema, query interfaces (`src/Query/`), and SQL with migrations
 - **Tests** — a test for each story (`tests/Story/Stories.php`), and a record of the links it followed (golden)
 - **Code** — resources and templates
 - **Generated documents** — a page for each story (Story Docs). A story that is also followed through HTML gets screenshots of its screens. Not committed; a command generates them again

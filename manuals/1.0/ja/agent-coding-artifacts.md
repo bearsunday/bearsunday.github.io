@@ -119,9 +119,9 @@ mock の `class` が、ALPS の ID です。
         }
 ```
 
-### 読み書きの interface
+### クエリーインターフェイス
 
-[src/Query/TodoCommandInterface.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/src/Query/TodoCommandInterface.php) は、データの読み書きを PHP の interface で表します。`#[DbQuery]` が SQL のファイルを指します。
+[src/Query/TodoCommandInterface.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/src/Query/TodoCommandInterface.php) は、SQL に対応する PHP のインターフェイスです。`#[DbQuery]` が SQL のファイルを指し、実装は [Ray.MediaQuery](database_media.html) が作ります。
 
 ```php
     /** Affects no row when the todo is already completed. */
@@ -131,7 +131,7 @@ mock の `class` が、ALPS の ID です。
 
 ### SQL
 
-[var/db/sql/todo_complete.sql](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/db/sql/todo_complete.sql) は、その interface が実行する SQL です。
+[var/db/sql/todo_complete.sql](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/db/sql/todo_complete.sql) は、そのインターフェイスが実行する SQL です。
 
 ```sql
 UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at IS NULL

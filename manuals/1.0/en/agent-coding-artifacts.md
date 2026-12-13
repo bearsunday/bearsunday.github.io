@@ -119,9 +119,9 @@ Each `class` in the mock is an ALPS ID.
         }
 ```
 
-### Read and Write Interfaces
+### Query Interface
 
-[src/Query/TodoCommandInterface.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/src/Query/TodoCommandInterface.php) expresses reading and writing data as a PHP interface. `#[DbQuery]` points to an SQL file.
+[src/Query/TodoCommandInterface.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/src/Query/TodoCommandInterface.php) is a PHP interface that corresponds to SQL. `#[DbQuery]` points to an SQL file, and [Ray.MediaQuery](database_media.html) creates the implementation.
 
 ```php
     /** Affects no row when the todo is already completed. */

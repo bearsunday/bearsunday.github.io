@@ -64,7 +64,7 @@ flowchart TD
 
 - **ストーリー** — 承認したストーリーと決まり、作らないもの（`stories.md`）
 - **設計ドキュメント** — フローの目的（`tags.html`）、画面と遷移の語彙（`alps.json`）、選んだ Kata と決めたこと（`kata.md`）、承認した画面の絵（`mock/approved/`）
-- **データの形** — Fake データ、JSON Schema、読み書きの interface（`src/Query/`）、SQL とマイグレーション
+- **データの形** — Fake データ、JSON Schema、クエリーインターフェイス（`src/Query/`）、SQL とマイグレーション
 - **テスト** — ストーリーごとのテスト（`tests/Story/Stories.php`）と、通ったリンクの記録（golden）
 - **コード** — リソースとテンプレート
 - **生成する文書** — ストーリーごとのページ（Story Docs）。HTML でもたどったストーリーには、画面のスクリーンショットが付きます。コミットせず、コマンドで作り直します
