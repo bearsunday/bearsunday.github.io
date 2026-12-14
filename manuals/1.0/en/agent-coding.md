@@ -42,7 +42,7 @@ flowchart TD
 
   subgraph D["Tests and implementation"]
     direction LR
-    S8["8 Story tests<br/>Stories.php / golden"] --> S9["9 SQL and real DB<br/>var/db/sql/"] --> S10["10 Pages<br/>templates/"]
+    S8["8 Story tests<br/>Stories.php / golden"] --> S9["9 SQL and real DB<br/>var/db/sql/"] --> S10["10 HTML pages<br/>src/Resource/Page/ / templates/"]
   end
 
   A --> B --> C --> D --> APP(["Working application and Story Docs"])
