@@ -131,7 +131,7 @@ A change to the application produces three diffs.
 | Code | How the implementation changed |
 | Run record (golden) | How the links followed, the requests sent, and the status codes returned changed |
 
-The golden holds no class names and no SQL. However much the implementation is rewritten, the golden shows no diff as long as the links followed and the status codes stay the same. This is also why Fake data and real SQLite give the same golden. Conversely, even a small code change shows up in the golden when it changes the links followed or the status codes. Values in the response and how pages look are not in the golden; the test checks and the screenshots cover them.
+The golden holds no class names and no SQL. However much the implementation is rewritten, the golden shows no diff as long as the links followed, the requests sent, and the status codes stay the same. This is also why Fake data and real SQLite give the same golden. Conversely, even a small code change shows up in the golden when it changes the links followed, the requests sent, or the status codes. Values in the response and how pages look are not in the golden; the test checks and the screenshots cover them.
 
 Changes in intent, implementation, and behavior can each be reviewed on their own.
 
