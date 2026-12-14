@@ -60,7 +60,7 @@ When a later step finds something left undecided, the agent goes back and fixes 
 
 ## What You Keep
 
-You keep more than code. What the four rows of the diagram leave all goes into the same repository as the application.
+You keep more than code. Everything below except Story Docs goes into the same repository as the application.
 
 - **Stories** — the approved stories, their rules, and what is out of scope (`stories.md`)
 - **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screenshots of the screens (`mock/approved/`)

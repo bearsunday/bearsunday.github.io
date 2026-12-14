@@ -7,13 +7,13 @@ permalink: /manuals/1.0/ja/agent-coding-artifacts.html
 
 # エージェントコーディングの成果物 <sup style="font-size:0.5em; color:#666; font-weight:normal;">Alpha</sup>
 
-[エージェントコーディング](agent-coding.html)で手元に残るファイルを、種類ごとに少しずつ見ます。
+[エージェントコーディング](agent-coding.html)で手元に残るファイルを、種類ごとに一部を抜き出して見ます。
 
-サンプルはどれも、BEAR.Kata の [ToDo アプリ](https://github.com/bearsunday/BEAR.Kata/tree/1.x/examples/apps/todo)のファイルから抜いた行です。「終わった ToDo に印を付けたい」という 1 本のストーリーを、上から下まで追います。
+サンプルはどれも、BEAR.Kata の [ToDo アプリ](https://github.com/bearsunday/BEAR.Kata/tree/1.x/examples/apps/todo)のファイルから抜いた行です。「終わった ToDo に印を付けたい」という 1 本のストーリーを、ストーリーからコードまで順に追います。
 
 ## ストーリー
 
-[stories.md](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/stories.md) は、利用者が承認したストーリーと決まりです。
+[stories.md](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/stories.md) は、利用者が承認したストーリーと決まりを書いたファイルです。
 
 ```md
 - 利用者として、終わった ToDo に印を付けたい。進み具合を把握するため。
@@ -25,7 +25,7 @@ permalink: /manuals/1.0/ja/agent-coding-artifacts.html
 
 ### tags.html
 
-[tags.html](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tags.html) は、ストーリーごとのフローに、目的と、果たせたことの確かめ方を書きます。
+[tags.html](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tags.html) には、ストーリーごとのフローと、その目的、目的を果たせたかの確かめ方を書きます。
 
 ```html
       <dt id="flow-user-mark-done" data-actor="user" data-spans="feature-todo feature-done">終わった印を付ける</dt>
@@ -37,16 +37,16 @@ permalink: /manuals/1.0/ja/agent-coding-artifacts.html
 
 ### alps.json
 
-[alps.json](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/alps.json) は、画面に出る項目と、画面から画面への遷移に名前を付けます。
+[alps.json](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/alps.json) では、画面に出る項目と、画面から画面への遷移に名前を付けます。
 
-項目です。
+項目の例です。
 
 ```json
       {"id": "done", "title": "Done Flag"},
       {"id": "completedAt", "title": "Completed At"},
 ```
 
-遷移です。`tag` が、上のフローを指します。
+遷移の例です。`tag` が上のフローを指します。
 
 ```json
       {"id": "doCompleteTodo", "type": "idempotent", "rt": "#Todo", "title": "Complete", "doc": {"value": "Marks done and stamps completedAt; repeating changes nothing."}, "tag": "actor-user feature-done flow-user-mark-done flow-user-unmark-done", "descriptor": [{"href": "#todoId"}]},
@@ -73,7 +73,7 @@ permalink: /manuals/1.0/ja/agent-coding-artifacts.html
 
 ### セマンティックワイヤーフレーム
 
-開発者が確認する、ALPS の ID で意味構造を表したワイヤーフレームです。HTML の [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) に、項目ごとの ID を添えて表示します。
+セマンティックワイヤーフレームは、HTML の [mock](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/mock/html/todolist.html) に、項目ごとの ALPS の ID を添えて表示したものです。開発者が確認します。
 
 <img src="/images/screen/agent-coding/todo-sketch.png" alt="ToDo 一覧のセマンティックワイヤーフレーム。項目ごとに ALPS の ID が付いている" style="max-width: 100%; height: auto; border: 1px solid #ddd;" />
 
@@ -90,7 +90,7 @@ mock の `class` が、ALPS の ID です。
 
 ### Fake データ
 
-[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) は、Fake データの例を並べたものです。JSONL 形式で、1 行が 1 件です。
+[var/fake/todo.jsonl](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/fake/todo.jsonl) は、ToDo の Fake データです。JSONL 形式で、1 行が 1 件です。下は先頭の 5 件です。
 
 ```json
 {"todoId":"d447aebc-2c14-4666-9879-41d2f4d6914a","listId":1,"title":"見積もりを送る","note":"午前中に済ませる","dueDate":"2026-01-05","priority":"normal","completedAt":null}
@@ -102,7 +102,7 @@ mock の `class` が、ALPS の ID です。
 
 ### JSON Schema
 
-[var/json_schema/todo.json](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/json_schema/todo.json) は、応答の形です。Fake データから作ります。
+[var/json_schema/todo.json](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/json_schema/todo.json) は、応答の形を決める JSON Schema です。Fake データから作ります。
 
 ```json
         "done": {
@@ -131,7 +131,7 @@ mock の `class` が、ALPS の ID です。
 
 ### SQL
 
-[var/db/sql/todo_complete.sql](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/db/sql/todo_complete.sql) は、そのインターフェイスが実行する SQL です。
+[var/db/sql/todo_complete.sql](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/var/db/sql/todo_complete.sql) は、上の `complete()` が実行する SQL です。
 
 ```sql
 UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at IS NULL
@@ -141,7 +141,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### Stories.php
 
-[tests/Story/Stories.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/Stories.php) は、ストーリーを 1 行ずつテストにします。`uri` の `#link=` が、たどるリンクです。
+[tests/Story/Stories.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/Stories.php) には、ストーリーを確かめるテストが 1 件ずつ並びます。下は、印を付けるテストです。`uri` の `#link=` がたどるリンクです。
 
 ```php
             'user marks a todo done' => [
@@ -156,7 +156,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### golden
 
-[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) は、その行がたどったリンクと、送ったリクエストの記録です。下は先頭と、印を付ける PUT のところです。
+[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) は、上のテストがたどったリンク、送ったリクエスト、返った状態コードの記録です。下は、先頭の部分と、印を付ける PUT の部分です。`durationMs` のように実行のたびに変わる値は、`[volatile]` に置き換わります。
 
 ```text
 link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
@@ -203,7 +203,7 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ### テンプレート
 
-[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) は、ページの HTML です。ワイヤーフレームと同じ `class` を持ちます。
+[templates/Page/Todos.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/templates/Page/Todos.php) は、ページの HTML のテンプレートです。フォームには、ワイヤーフレームと同じ `class` を付けます。
 
 {% raw %}
 ```html
@@ -216,11 +216,11 @@ link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
 
 ## 生成する文書
 
-Story Docs は、ストーリーごとのページです。HTML でもたどったストーリーには、できた画面のスクリーンショットが付きます。コミットせず、コマンドで作り直します。実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
+Story Docs は、ストーリーごとのページです。HTML のページでもテストしたストーリーには、できあがった画面のスクリーンショットが付きます。コミットせず、コマンドで作り直します。実例は [BeMart の Story Docs](https://be-framework.github.io/BeMart/stories/) で見られます。
 
-左がセマンティックワイヤーフレーム、右ができた画面です。
+左がセマンティックワイヤーフレーム、右ができあがった画面です。
 
 <div style="display: flex; gap: 8px; align-items: flex-start;">
 <img src="/images/screen/agent-coding/todo-sketch.png" alt="ToDo 一覧のセマンティックワイヤーフレーム" style="width: 49%; height: auto; border: 1px solid #ddd;" />
-<img src="/images/screen/agent-coding/todo-page.png" alt="できた ToDo 一覧のページ" style="width: 49%; height: auto; border: 1px solid #ddd;" />
+<img src="/images/screen/agent-coding/todo-page.png" alt="できあがった ToDo 一覧のページ" style="width: 49%; height: auto; border: 1px solid #ddd;" />
 </div>

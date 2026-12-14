@@ -141,7 +141,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### Stories.php
 
-[tests/Story/Stories.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/Stories.php) turns each story into a row of tests. The `#link=` part of `uri` lists the links to follow.
+[tests/Story/Stories.php](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/Stories.php) lists the tests that check the stories, one entry per test. Below is the test that marks a todo done. The `#link=` part of `uri` lists the links to follow.
 
 ```php
             'user marks a todo done' => [
@@ -156,7 +156,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### Golden
 
-[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) records the links that row followed and the requests it sent. Below are the top and the PUT that marks the todo done.
+[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) records the links that test followed, the requests it sent, and the status codes that came back. Below are the top and the PUT that marks the todo done. Values that change on every run, such as `durationMs`, appear as `[volatile]`.
 
 ```text
 link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
