@@ -75,7 +75,7 @@ A change to the application also starts from the stories. Ask the agent for a ch
 
 ## Fake Data Comes First
 
-The agent makes the Fake data before any SQL or database. It writes a script that always produces the same representative data, and outputs it as JSON in `var/fake/`. The field names are the names decided in ALPS. The data includes rows that show the edges of the rules: enough rows to page through, an empty list, and a list where everything is done. The JSON Schema is generated from this data, and the story tests run on it first.
+The agent makes the Fake data before any SQL or database. It writes a script that always produces the same representative data, and outputs it as JSON in `var/fake/`. The field names are the names decided in ALPS. The data includes rows that show the edges of the rules: enough rows to page through, an empty list, and a list where everything is done. The JSON Schema for each screen's response is generated from this data, and the story tests run on it first.
 
 This JSON is the common language between the agent and the developers, and among the developers. The agent does not stop for approval at this step, so developers should read the Fake data in the repository or in the review diff and check that the field names and values match the rules of the stories. `var/fake/` is committed, so a change to it shows up in the review diff.
 
