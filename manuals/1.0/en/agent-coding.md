@@ -56,7 +56,7 @@ flowchart TD
 
 Solid lines go forward and dashed lines go back. The yellow circles are where the agent waits for your approval. The second line of each step is the file that step leaves.
 
-When a later step finds something left undecided, the agent goes back and fixes the earlier artifact. When a rule the user can see changes, it goes back to the stories and asks you to approve the changed rules again.
+When a later step finds something left undecided, the agent goes back and fixes the earlier artifact. When a rule the user can see is missing, it goes back to the stories, adds the rule, implements it, and tells you in its final report. Of the gaps found this way, it stops and waits for your approval only when the answers about who uses the application or about login have to change.
 
 ## What You Keep
 
@@ -81,7 +81,7 @@ This JSON is the common language between the agent and the developers, and among
 
 ## What the Tests Check
 
-A story test starts from a URI and moves on by following the links the application returns (hypermedia). When a screen or the API has no link to follow, the test fails. When it passes, you know a user can really walk through the story.
+A story test starts from a URI and moves on by following the links the application returns (hypermedia). When a screen or the API has no link to follow, the test fails. When a test that also runs through HTML passes, you know the story can be walked through with the links and forms of the pages. A test that follows a link no page offers runs on the API only.
 
 The same tests run on three bases.
 
