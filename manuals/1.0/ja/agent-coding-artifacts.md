@@ -156,7 +156,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### golden
 
-[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) は、上のテストがたどったリンク、送ったリクエスト、返った状態コードの記録です。下は、先頭の部分と、印を付ける PUT の部分です。`durationMs` のように実行のたびに変わる値は、`[volatile]` に置き換わります。
+[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) は、上のテストを実行した記録のうち、承認したものです。たどったリンク、送ったリクエスト、返った状態コードが並びます。下は、先頭の部分と、印を付ける PUT の部分です。`durationMs` のように実行のたびに変わる値は、`[volatile]` に置き換わります。
 
 ```text
 link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'

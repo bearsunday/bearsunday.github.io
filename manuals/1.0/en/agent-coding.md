@@ -65,7 +65,7 @@ You keep more than code. Everything below except Story Docs goes into the same r
 - **Stories** — the approved stories, their rules, and what is out of scope (`stories.md`)
 - **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screenshots of the screens (`mock/approved/`)
 - **Shape of the data** — Fake data, JSON Schema, query interfaces (`src/Query/`), and SQL with migrations
-- **Tests** — a test for each story (`tests/Story/Stories.php`), and a record of the links it followed (golden)
+- **Tests** — a test for each story (`tests/Story/Stories.php`), and the approved record of its run (golden)
 - **Code** — resources and templates
 - **Generated documents** — a page for each story (Story Docs). A story that is also followed through HTML gets screenshots of its screens. Not committed; a command generates them again
 
@@ -91,7 +91,9 @@ The same tests run on three bases.
 | Real SQLite | Calls the same resources with a real database | The same, and that the golden matches the one from Fake data |
 | HTML | Starts an HTTP server and follows the links and forms of the pages | The final status code and page |
 
-The golden is approved text: a tree of the links a story followed, the requests it sent, and the status codes. A tree that changes fails the test, and does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed, so a change to it shows up in the review diff.
+The golden is the approved record of a story test run. The record is text in tree form, listing the links followed, the requests sent, and the status codes that came back. Reading the golden tells you which links the story followed, what it sent, and what came back, without tracing the code.
+
+When the tree changes, the test fails. The new tree does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed, so in a review the code diff shows changes in how the application is written, and the golden diff shows changes in what it does.
 
 The tests do not check how pages look. People check that with the approved screenshots of the screens and the screenshots in Story Docs.
 

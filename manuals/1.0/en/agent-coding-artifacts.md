@@ -156,7 +156,7 @@ UPDATE todos SET completed_at = :completedAt WHERE id = :todoId AND completed_at
 
 ### Golden
 
-[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) records the links that test followed, the requests it sent, and the status codes that came back. Below are the top and the PUT that marks the todo done. Values that change on every run, such as `durationMs`, appear as `[volatile]`.
+[tests/Story/golden/user-marks-a-todo-done.stree.txt](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tests/Story/golden/user-marks-a-todo-done.stree.txt) is the approved record of a run of that test: the links it followed, the requests it sent, and the status codes that came back. Below are the top and the PUT that marks the todo done. Values that change on every run, such as `durationMs`, appear as `[volatile]`.
 
 ```text
 link_request get 'app://self/todos#link=self:goTodo,self:doCompleteTodo'
