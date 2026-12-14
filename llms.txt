@@ -28,6 +28,8 @@
 - [Test](/manuals/1.0/en/test.md): Testing resources
 - [Security](/manuals/1.0/en/security.md): Security scanning (SAST, DAST, AI Auditor)
 - [Reference](/manuals/1.0/en/reference.md): Attributes and modules reference
+- [Agent Coding](/manuals/1.0/en/agent-coding.md): Building an application from user stories with a coding agent, following the BEAR.Kata procedure
+- [Artifacts of Agent Coding](/manuals/1.0/en/agent-coding-artifacts.md): The files Agent Coding leaves you
 
 ## Optional
 
@@ -54,4 +56,4 @@
 - [Attribute](/manuals/1.0/en/attribute.md): PHP 8 attributes
 - [API Doc](/manuals/1.0/en/apidoc.md): API documentation generation
 - [Examples](/manuals/1.0/en/examples.md): Sample applications
-- [BEAR.Examples CMS Source Index (Japanese)](/manuals/1.0/ja/bear-examples-cms-source-index.md): AI/human source index mapping implementation intents to the future `BEAR.Examples/cms` CMS example files
+- [BEAR.Kata Source Index](https://github.com/bearsunday/BEAR.Kata/blob/1.x/index.md): Implementation patterns; each maps an intent to source, tests, and checklists

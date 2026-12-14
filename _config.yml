@@ -36,3 +36,6 @@ defaults:
       type: "pages"
     values:
       sitemap: false
+
+mermaid:
+  version: "12.4.1"

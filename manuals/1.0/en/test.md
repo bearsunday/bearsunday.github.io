@@ -176,7 +176,7 @@ Resource testing is an input/output test for each endpoint. Hypermedia tests, on
 
 Workflow tests are inherited from HTTP tests and are tested at both the PHP and HTTP levels in a single code. HTTP testing is done with `curl` and the request/response is logged in a log file.
 
-### Story Test
+### Story Test {#story-test}
 
 Story tests in [BEAR.DevTools](https://github.com/bearsunday/BEAR.DevTools) 1.8 and later write a workflow as one URI. The `#link=type:rel?query` fragment of the URI lists the links declared with `#[Link]` in the order to follow them ([Links in the URI](resource_link.html#links-in-the-uri)), and the test checks the status code, path and body of the page it ends on.
 

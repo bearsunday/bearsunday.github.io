@@ -34,6 +34,42 @@ img {
     padding: 1.5rem 0 .5rem;
 }
 
+.markdown-body aside {
+    margin: 1.5rem 0 1rem;
+    padding: 1rem 1.25rem;
+    background-color: rgb(248, 249, 250);
+    border: 1px solid rgb(234, 236, 239);
+    border-radius: .25rem;
+}
+
+.markdown-body aside > :first-child {
+    margin-top: 0;
+    padding-top: 0;
+}
+
+.markdown-body aside > :last-child {
+    margin-bottom: 0;
+}
+
+.markdown-body aside h2 {
+    border-bottom: 0;
+    font-size: 1.1em;
+}
+
+.markdown-body aside > h2:first-child {
+    margin: -1rem -1.25rem 1rem;
+    padding: .75rem 1.25rem;
+    background-color: rgb(231, 239, 247);
+    border-bottom: 1px solid rgb(234, 236, 239);
+    border-radius: .25rem .25rem 0 0;
+}
+
+.markdown-body aside h3 {
+    margin-top: 1.5rem;
+    padding-top: 0;
+    font-size: 1em;
+}
+
 header + .container {
     padding-top: 2rem;
 }
