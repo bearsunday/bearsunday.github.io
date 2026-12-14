@@ -93,18 +93,49 @@ The same tests run on three bases.
 
 The golden is the approved record of a story test run. The record is text in tree form, listing the links followed, the requests sent, and the status codes that came back. Reading the golden tells you which links the story followed, what it sent, and what came back, without tracing the code.
 
-When the tree changes, the test fails. The new tree does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed, so in a review the code diff shows changes in how the application is written, and the golden diff shows changes in what it does.
+When the tree changes, the test fails. The new tree does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed.
 
 The tests do not check how pages look. People check that with the approved screenshots of the screens and the screenshots in Story Docs.
 
 To write the tests by hand, see "Story Test" in [Test](test.html#story-test).
 
-> **How This Differs from Spec-Driven Development**
->
-> As in spec-driven development, documents come before code, and a person approves them first. There are two differences.
->
-> - The user sees only the stories and the screenshots of the screens. The agent writes the design in ALPS and reports what it decided.
-> - The stories become tests. The agent makes a test for each story that follows links, and implementation goes on until it passes. Story Docs are generated again from test runs, so they do not drift from the code.
+<aside markdown="1">
+
+## How This Differs from Spec-Driven Development
+
+In spec-driven development, a gap remains between the spec and the implementation.
+
+However detailed the spec, implementing it takes interpretation. If the agent misreads the spec, it writes the code on that misreading, writes the tests on it, and the tests pass.
+
+When the implementation changes, reading the spec does not tell you how the actual behavior changed either. You have to read the code or run the application.
+
+Story-driven development closes this gap from both sides.
+
+### From Stories to Implementation
+
+The user's goals are made concrete step by step: states and transitions (ALPS), concrete data (Fake data), the shape of the data (JSON Schema), and query interfaces. As the steps go on, rules written in words become constraints a machine can check. "No two lists can have the same name" becomes a unique index and a 409. The agent makes them concrete; the user approves only the stories and the screens.
+
+The stories become tests that follow the links the application returns. Even when a feature is built, its test fails if the application returns no link to it.
+
+### From Implementation to Stories
+
+Running a story test records the links followed, the requests sent, and the status codes that came back. Story Docs are generated from the approved record (the golden). Users can check how the stories they wrote were carried out, together with screenshots of the screens. If the agent misread something, this is where the user sees it.
+
+### Three Diffs
+
+A change to the application produces three diffs.
+
+| Diff | What it tells you |
+|---|---|
+| Stories (`stories.md`) | What the change meant to do |
+| Code | How the implementation changed |
+| Run record (golden) | How the links followed, the requests sent, and the status codes returned changed |
+
+The golden holds no class names and no SQL. However much the implementation is rewritten, the golden shows no diff as long as the links followed and the status codes stay the same. This is also why Fake data and real SQLite give the same golden. Conversely, even a small code change shows up in the golden when it changes the links followed or the status codes. Values in the response and how pages look are not in the golden; the test checks and the screenshots cover them.
+
+Changes in intent, implementation, and behavior can each be reviewed on their own.
+
+</aside>
 
 ## Writing Stories
 
