@@ -9,7 +9,7 @@ permalink: /manuals/1.0/en/agent-coding.html
 
 You hand your user stories to a coding agent, and it builds a BEAR.Sunday application. The agent follows the ten steps of the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata). BEAR.Kata calls this way of working **story-driven**.
 
-The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screenshots of the screens.
+The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screenshots of the screens filled with example data.
 
 ## Flow
 
@@ -31,13 +31,13 @@ flowchart TD
 
   subgraph B["Design"]
     direction LR
-    S2["2 Flows<br/>tags.html"] --> S3["3 ALPS and Kata<br/>alps.json / kata.md"] --> S4["4 Wireframes<br/>mock/"] --> OK2(("Approve"))
+    S2["2 Flows<br/>tags.html"] --> S3["3 ALPS and Kata<br/>alps.json / kata.md"] --> S4["4 Wireframes<br/>mock/"]
     S4 -.-> S3
   end
 
   subgraph C["Shape of the data"]
     direction LR
-    S5["5 Fake data<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 Query interfaces<br/>src/Query/"]
+    S5["5 Fake data<br/>var/fake/"] --> OK2(("Approve")) --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 Query interfaces<br/>src/Query/"]
   end
 
   subgraph D["Tests and implementation"]
@@ -55,6 +55,8 @@ flowchart TD
 ```
 
 Solid lines go forward and dashed lines go back. The yellow circles are where the agent waits for your approval. The second line of each step is the file that step leaves.
+
+At the second approval, you look at the wireframes filled with the Fake data. The agent writes the application code only after this approval.
 
 When a later step finds something left undecided, the agent goes back and fixes the earlier artifact. When a rule the user can see is missing, it goes back to the stories, adds the rule, implements it, and tells you in its final report. Of the gaps found this way, it stops and waits for your approval only when the answers about who uses the application or about login have to change.
 
@@ -77,7 +79,7 @@ A change to the application also starts from the stories. Ask the agent for a ch
 
 The agent makes the Fake data before any SQL or database. It writes a script that always produces the same representative data, and outputs it as JSON in `var/fake/`. The field names are the names decided in ALPS. The data includes rows that show the edges of the rules: enough rows to page through, an empty list, and a list where everything is done. The JSON Schema for each screen's response is generated from this data, and the story tests run on it first.
 
-This JSON is the common language between the agent and the developers, and among the developers. The agent does not stop for approval at this step, so developers should read the Fake data in the repository or in the review diff and check that the field names and values match the rules of the stories. `var/fake/` is committed, so a change to it shows up in the review diff.
+This JSON is the common language between the agent and the developers, and among the developers. At the second approval, the user sees the screens filled with this data. Developers should read the Fake data in the repository or in the review diff and check that the field names and values match the rules of the stories. `var/fake/` is committed, so a change to it shows up in the review diff.
 
 ## What the Tests Check
 
@@ -152,10 +154,10 @@ If a reason or a rule is missing, the agent fills it in, writes it to `stories.m
 Open a coding agent in an empty directory, and give it the following text followed by your stories.
 
 ```text
-Clone https://github.com/bearsunday/BEAR.Kata, read
-examples/apps/todo/tutorial/README.md and docs/ja/story-driven.md,
-and build a BEAR.Sunday application from the stories below.
-Build it in this directory, and install any tools that are missing.
+Build a BEAR.Sunday application from the stories below,
+following https://github.com/bearsunday/BEAR.Kata/blob/1.x/docs/ja/story-driven.md
+
+---
 
 # ToDo
 
@@ -166,7 +168,7 @@ I do not want to forget what I have to do.
 - As a user, I want to mark a todo as done, to see how far I have come.
 ```
 
-The agent clones BEAR.Kata and installs the tools. The tutorial and the procedure are written in Japanese; the agent reads them as they are. These are the tools it uses:
+The application is built in the directory where you opened the agent. The agent clones BEAR.Kata and installs the tools. The tutorial and the procedure are written in Japanese; the agent reads them as they are. These are the tools it uses:
 
 - PHP 8.5 or later, and Composer
 - [asd](https://github.com/alps-asd/app-state-diagram) 2.4.0 and `jq`
@@ -176,7 +178,7 @@ After that, you do three things:
 
 1. Answer the questions about who uses the application and whether it needs login.
 2. Read `stories.md` and approve it.
-3. Look at the screenshots of the screens and approve them.
+3. Look at the screenshots of the screens filled with example data, and approve them.
 
 This start from an empty directory has not been tried end to end yet. If the agent gets stuck while cloning or installing, see the [prerequisites of the tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md#前提).
 
