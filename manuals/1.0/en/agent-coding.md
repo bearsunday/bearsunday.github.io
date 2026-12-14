@@ -9,7 +9,7 @@ permalink: /manuals/1.0/en/agent-coding.html
 
 You hand your user stories to a coding agent, and it builds a BEAR.Sunday application. The agent follows the ten steps of the procedure in [BEAR.Kata](https://github.com/bearsunday/BEAR.Kata). BEAR.Kata calls this way of working **story-driven**.
 
-The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screen sketches.
+The agent asks you no technical questions. It decides the URLs and the tables, and reports what it decided in plain words, such as "Two lists cannot have the same name." You approve the stories and the screenshots of the screens.
 
 ## Flow
 
@@ -31,13 +31,13 @@ flowchart TD
 
   subgraph B["Design"]
     direction LR
-    S2["2 Flows<br/>tags.html"] --> S3["3 ALPS and Kata<br/>alps.json / kata.md"] --> S4["4 Screen sketches<br/>mock/"] --> OK2(("Approve"))
+    S2["2 Flows<br/>tags.html"] --> S3["3 ALPS and Kata<br/>alps.json / kata.md"] --> S4["4 Wireframes<br/>mock/"] --> OK2(("Approve"))
     S4 -.-> S3
   end
 
   subgraph C["Shape of the data"]
     direction LR
-    S5["5 Fake data<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 Skeleton<br/>src/Query/"]
+    S5["5 Fake data<br/>var/fake/"] --> S6["6 JSON Schema<br/>var/json_schema/"] --> S7["7 Query interfaces<br/>src/Query/"]
   end
 
   subgraph D["Tests and implementation"]
@@ -63,7 +63,7 @@ When a later step finds something left undecided, the agent goes back and fixes 
 You keep more than code. What the four rows of the diagram leave all goes into the same repository as the application.
 
 - **Stories** — the approved stories, their rules, and what is out of scope (`stories.md`)
-- **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screen sketches (`mock/approved/`)
+- **Design documents** — the purpose of each flow (`tags.html`), the vocabulary of screens and transitions (`alps.json`), the Kata chosen and the decisions made (`kata.md`), and the approved screenshots of the screens (`mock/approved/`)
 - **Shape of the data** — Fake data, JSON Schema, query interfaces (`src/Query/`), and SQL with migrations
 - **Tests** — a test for each story (`tests/Story/Stories.php`), and a record of the links it followed (golden)
 - **Code** — resources and templates
@@ -72,6 +72,12 @@ You keep more than code. What the four rows of the diagram leave all goes into t
 The [Artifacts](agent-coding-artifacts.html) page shows what each of these looks like, with files from the ToDo application.
 
 A change to the application also starts from the stories. Ask the agent for a change, and it edits `stories.md`, asks for your approval, and then updates the artifacts below it in order.
+
+## Fake Data Comes First
+
+The agent makes the Fake data before any SQL or database. It writes a script that always produces the same representative data, and outputs it as JSON in `var/fake/`. The field names are the names decided in ALPS. The data includes rows that show the edges of the rules: enough rows to page through, an empty list, and a list where everything is done. The JSON Schema is generated from this data, and the story tests run on it first.
+
+This JSON is the common language between the agent and the developers, and among the developers. The agent does not stop for approval at this step, so developers should read the Fake data in the repository or in the review diff and check that the field names and values match the rules of the stories. `var/fake/` is committed, so a change to it shows up in the review diff.
 
 ## What the Tests Check
 
@@ -87,7 +93,7 @@ The same tests run on three bases.
 
 The golden is approved text: a tree of the links a story followed, the requests it sent, and the status codes. A tree that changes fails the test, and does not become the golden until the agent or a developer reads it and approves it with `story-accept`. The golden is committed, so a change to it shows up in the review diff.
 
-The tests do not check how pages look. People check that with the screen sketches and the screenshots in Story Docs.
+The tests do not check how pages look. People check that with the approved screenshots of the screens and the screenshots in Story Docs.
 
 To write the tests by hand, see "Story Test" in [Test](test.html#story-test).
 
@@ -95,8 +101,8 @@ To write the tests by hand, see "Story Test" in [Test](test.html#story-test).
 >
 > As in spec-driven development, documents come before code, and a person approves them first. There are two differences.
 >
-> - People read only the stories and the screen sketches. The agent writes the design in ALPS and reports what it decided.
-> - The documents are not only for reading. Each story becomes a test that follows links, and implementation goes on until it passes. Story Docs are generated again from test runs, so they do not drift from the code.
+> - The user sees only the stories and the screenshots of the screens. The agent writes the design in ALPS and reports what it decided.
+> - The stories become tests. The agent makes a test for each story that follows links, and implementation goes on until it passes. Story Docs are generated again from test runs, so they do not drift from the code.
 
 ## Writing Stories
 
@@ -137,7 +143,7 @@ After that, you do three things:
 
 1. Answer the questions about who uses the application and whether it needs login.
 2. Read `stories.md` and approve it.
-3. Look at the screen sketches and approve them.
+3. Look at the screenshots of the screens and approve them.
 
 This start from an empty directory has not been tried end to end yet. If the agent gets stuck while cloning or installing, see the [prerequisites of the tutorial](https://github.com/bearsunday/BEAR.Kata/blob/1.x/examples/apps/todo/tutorial/README.md#前提).
 
