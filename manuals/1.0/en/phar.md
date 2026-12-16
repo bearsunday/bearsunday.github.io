@@ -116,15 +116,18 @@ $code = $compiler();
 exit($code === 0 ? $compiler->phar('bin/page.php') : $code);
 ```
 
+`phar()` writes `app.phar` here too, overwriting the web archive. Rename the CLI archive, and build the web archive again if you need both.
+
 `bin/page.php` boots the context named in `BEAR_CONTEXT`. Without it, it tries to boot `dev-cli-hal-app`, which was not compiled, and fails.
 
 ```bash
-BEAR_CONTEXT=prod-cli-hal-app php app.phar get '/index?name=BEAR'
+mv app.phar cli.phar
+BEAR_CONTEXT=prod-cli-hal-app php cli.phar get '/index?name=BEAR'
 ```
 
-The phar stub runs the entry point inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/app.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
+The phar stub runs the entry point inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/cli.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
 
-For web requests, use the `prod-hal-app` archive. php-fpm cannot run it directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
+For web requests, use the `prod-hal-app` archive, `app.phar`. php-fpm cannot run it directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
 
 ```php
 <?php
@@ -154,17 +157,17 @@ The compiled `autoload.php` is included too, so an entry point that requires `di
 Running is the same. Use this binary instead of the host's `php`.
 
 ```bash
-BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php app.phar get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php cli.phar get '/index?name=BEAR'
 ```
 
 For php-fpm, start `./buildroot/bin/php-fpm` with the `php-fpm.conf` the host's php-fpm uses, passed with `-y`. The entry point placement and the opcache and `opcache.preload` settings are the same as with the host's PHP.
 
 ### One executable (CLI) {#one-executable}
 
-For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the archive built for the command line.
+For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the CLI archive.
 
 ```bash
-cat micro.sfx app.phar > myapp
+cat micro.sfx cli.phar > myapp
 chmod +x myapp
 BEAR_CONTEXT=prod-cli-hal-app ./myapp get '/index?name=BEAR'
 ```

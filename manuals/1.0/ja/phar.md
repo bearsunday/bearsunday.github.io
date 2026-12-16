@@ -116,15 +116,18 @@ $code = $compiler();
 exit($code === 0 ? $compiler->phar('bin/page.php') : $code);
 ```
 
+ここでも`phar()`は`app.phar`に書き出し、Web用のアーカイブを上書きします。CLI用のアーカイブの名前を変え、両方使うときはWeb用のアーカイブをもう一度作ります。
+
 `bin/page.php`は`BEAR_CONTEXT`で指定した context で起動します。指定しないと、コンパイルしていない`dev-cli-hal-app`で起動しようとして失敗します。
 
 ```bash
-BEAR_CONTEXT=prod-cli-hal-app php app.phar get '/index?name=BEAR'
+mv app.phar cli.phar
+BEAR_CONTEXT=prod-cli-hal-app php cli.phar get '/index?name=BEAR'
 ```
 
-Pharのスタブがアーカイブ内のエントリポイントを実行します。このとき`src/Injector.php`の`dirname(__DIR__)`は`phar:///path/app.phar`になります。エントリポイントのコードは[Read-only deployment](production.html#writable-paths)と同じで、変更は必要ありません。
+Pharのスタブがアーカイブ内のエントリポイントを実行します。このとき`src/Injector.php`の`dirname(__DIR__)`は`phar:///path/cli.phar`になります。エントリポイントのコードは[Read-only deployment](production.html#writable-paths)と同じで、変更は必要ありません。
 
-Webのリクエストには`prod-hal-app`のアーカイブを使います。php-fpmはアーカイブを直接実行できないので、エントリポイントをアーカイブと同じディレクトリに置き、そこからアーカイブ内のオートローダーを読み込みます。
+Webのリクエストには`prod-hal-app`のアーカイブ（`app.phar`）を使います。php-fpmはアーカイブを直接実行できないので、エントリポイントをアーカイブと同じディレクトリに置き、そこからアーカイブ内のオートローダーを読み込みます。
 
 ```php
 <?php
@@ -154,17 +157,17 @@ static-php-cliは`php`と`php-fpm`を作ります。ふつうにインストー�
 実行方法は同じです。ホストの`php`の代わりにこのバイナリを使います。
 
 ```bash
-BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php app.phar get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php cli.phar get '/index?name=BEAR'
 ```
 
 php-fpmを使う場合は、ホストのphp-fpmで使っている`php-fpm.conf`を`-y`で渡して`./buildroot/bin/php-fpm`を起動します。エントリポイントの置き方も、opcacheと`opcache.preload`の設定も、ホストのPHPと同じです。
 
 ### 1つの実行ファイル（CLI） {#one-executable}
 
-コマンドラインのアプリケーションなら、アーカイブとPHPを1ファイルにできます。`--build-micro`はmicro SAPIを`micro.sfx`としてビルドします。後ろに付け足されたものを実行するPHPです。コマンドライン用に作ったアーカイブを付け足します。
+コマンドラインのアプリケーションなら、アーカイブとPHPを1ファイルにできます。`--build-micro`はmicro SAPIを`micro.sfx`としてビルドします。後ろに付け足されたものを実行するPHPです。CLI用のアーカイブを付け足します。
 
 ```bash
-cat micro.sfx app.phar > myapp
+cat micro.sfx cli.phar > myapp
 chmod +x myapp
 BEAR_CONTEXT=prod-cli-hal-app ./myapp get '/index?name=BEAR'
 ```
