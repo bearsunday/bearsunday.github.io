@@ -35,7 +35,9 @@ REST制約に従った分散キャッシュシステムは、計算資源だけ�
 
 BEAR.Sundayはそれぞれのリソースが依存リソースのURIをタグとして保持することで、この問題を解決します。`#[Embed]`で埋め込まれたリソースに変更があると、そのリソースを依存として登録しているリソースのキャッシュとETagが無効化され、次のリクエストのためにキャッシュの再生成が行われます。
 
-この依存関係が登録されるのは、`#[Embed]`で埋め込まれたリソース自身を`#[Cacheable]`などでキャッシュ対象にした場合か、そのリソースが`#[DependsOn]`を宣言している場合（後述）だけです。どちらでもないリソースを`onGet()`で読み取っても依存にはならず、そのタグはページのエントリには届きません。そのリソースを穴としても描画している場合は、URIをパージすると保存済みのビューが落ち、次のリクエストでページが保存済みのテンプレートから再構成されます。そのようなリソースには`#[Cacheable]`などのキャッシュアトリビュートを付けてください。`$this->resource->get()`で先に取得した値も依存にはなりません。
+`#[Embed]`で埋め込んだリソースのうち、ページが保存されるまでに実行されたもの（ページの`onGet()`が読み取った場合など）は、キャッシュ対象かどうかに関わらずページの依存になります。そのリソースへの書き込みやURIのパージで、ページが無効化されます。穴はページの保存時にはまだ実行されておらず、保存されるテンプレートの依存にはなりません。
+
+依存と穴は、`#[Embed]`がリクエストを置く`body`の最上位でだけ見つかります。`onGet()`で配列の中へ移したり、置き換えたり、取り除いたりしたリクエストは、どちらにもなりません。`#[CacheableResponse]`や`#[DonutCache]`のページでは、配列の中のリクエストはテンプレートの描画中に実行され、その出力が保存されるテンプレートに書き込まれます。そのため、そのリソースの変更はページに届かず、ユーザー固有の内容が含まれていれば全ての訪問者に配信されます。データからリクエストの一覧を作る場合は、`#[Cacheable]`の子リソースで組み立ててリクエストをその`body`の最上位に置き、ページはその子リソースを埋め込んでください。
 
 `#[Embed]`で埋め込まれたリソースの使われ方によって、挙動は次の3通りに分かれます（`#[DonutCache]`と穴については後述します）：
 
@@ -43,7 +45,7 @@ BEAR.Sundayはそれぞれのリソースが依存リソースのURIをタグと
 |---|---|---|
 | ユーザー固有のコンテンツ（共有不可） | `#[DonutCache]`のページで穴として描画する非キャッシュのリソース | その穴だけがHITのたびに再実行される |
 | イベントで変化する共有コンテンツ | キャッシュ対象のリソースを穴として描画する（`onGet()`では読まない） | 外殻（シェル）が保存済みのテンプレートから再構成される |
-| ページの`onGet()`が読み取る値 | キャッシュ対象のリソース（依存として扱われる） | 保存済みのキャッシュ全体が破棄され、次のGETはキャッシュミスになる |
+| ページの`onGet()`が読み取る値 | 埋め込んだリソース（依存として扱われる） | 保存済みのキャッシュ全体が破棄され、次のGETはキャッシュミスになる |
 
 ### #[DependsOn]
 
@@ -65,15 +67,17 @@ class ChannelEntries extends ResourceObject
 }
 ```
 
-`#[DependsOn]`が足すのはタグだけです。宣言したURIを無効化するのは、そのURIのリソース自身の書き込み（`#[Cacheable]`のとき）か、そのURIを指定した`#[Purge]`/`#[Refresh]`です。
+宣言したURIへの書き込みか、そのURIを指定した`#[Purge]`/`#[Refresh]`で、このリソースが無効化されます。宣言したURIのリソースがキャッシュ対象かどうかは問いません。
 
-一覧の行のクラスにも付けられます。その場合は行のpublicプロパティがテンプレート変数になり、bodyの中で見つかった行ごとにURIが展開されます。bodyは配列とpublicプロパティだけをたどるので、コレクションや`Generator`のような`Traversable`の中の行は見つかりません。
+一覧の各行に依存するときは、行を持つ`body`の最上位のキーを`key`で指定します。`#[DependsOn(uri: 'app://self/article?id={id}', key: 'articles')]`で`$this->body['articles'] = [['id' => 1], ['id' => 2]]`を返すと、`?id=1`と`?id=2`に依存します。行のリソースの`onGet()`に`#[Link(rel: 'collection', href: 'app://self/articles')]`で所属する一覧を書く方法もあります。この場合は行への書き込みで一覧がパージされるので、一覧に行の`#[DependsOn]`は要りません。
 
-制限が2つあります。`#[ResourceParam]`で束縛した引数は、束縛した値ではなくリクエストのクエリから読み戻します。そのため、デフォルト値のない引数を使う宣言は失敗し、デフォルト値のある引数を使う宣言は警告なくデフォルト値で展開されます。また、展開できない宣言があると、GETは`DependsOnNotExpandable`で失敗し、何も保存されません。
+テンプレート変数は、`key`で指定した行、`onGet()`が返す`body`の最上位、リクエストの引数の順に読みます。`#[ResourceParam]`で束縛した引数は読み戻さないので、その値は`body`に入れてください。展開できない宣言があると、GETは`DependsOnNotExpandable`で失敗し、何も保存されません。
 
-間にキャッシュしないリソースを挟むと、上に伝わるのは`#[DependsOn]`で宣言されたURI（そのリソースと、その下で実行されたリクエストの宣言）だけになります。その下にあるキャッシュ対象の孫リソース自身のタグは伝わりません。孫のURIを間のリソースでも`#[DependsOn]`で宣言するか、間のリソースを`#[Cacheable]`にしてください。
+`#[DependsOn]`、`#[Purge]`、`#[Refresh]`のURIには、指定するリソースの`onGet()`の必須の引数を、既定値のないクラス型の引数や`#[Input]`オブジェクトの必須のフィールドも含めて入れてください。欠けていると、宣言を最初に読んだときに`TemplateLacksRequiredParameter`が投げられます。
 
-`bear/query-repository` 1.20以降が必要です。
+依存は推移的です。エントリは依存先がさらに依存するもののタグも、キャッシュ対象かどうかに関わらず持つので、そのどれへの書き込みでも無効化されます。`#[ResourceParam]`で読むリソースが依存するものも同じように持ちます。依存先が何に依存しているかを読めない場合、たとえば依存先の`onGet()`が`#[CookieParam]`のようなWebコンテキストの引数を取る場合や、ログインしていないと依存先のコンストラクタが例外を投げる場合は、レスポンスは`Cache-Control: no-store`で送られ、保存されません。
+
+`bear/query-repository` 1.21以降が必要です。
 
 ## ドーナッツキャッシュ
 
@@ -167,6 +171,7 @@ class Todo extends ResourceObject
 キャッシュアトリビュートによって保存される部分は、全ての訪問者で共有されます。ユーザー固有の値は、`#[DonutCache]`のページで穴として描画する非キャッシュのリソースに入れてください。QueryRepositoryが検査するのはレスポンス自身の`Cache-Control`だけです。次のような経路でユーザー固有の値が保存対象の出力に含まれると、以後、そのキャッシュを利用するすべての訪問者に配信されます。
 
 * `onGet()`で読み取った、埋め込まれたリソースの値
+* `body`の配列の中に置き、テンプレートが出力する埋め込みリクエスト（穴にならずテンプレートに書き込まれる）
 * `#[ResourceParam]`で受け取った値
 * テンプレートで生成した値（Twigの関数など）
 
@@ -198,7 +203,7 @@ class BlogPosting extends ResourceObject
 
 イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐ反映される必要があります。そのため CDN の TTL の既定値は、インストールした CDN のモジュールで変わります。コマンドごとにタグでパージする `FastlyModule` と `AkamaiModule` では 1 年、それ以外では 10 秒（`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`）です。長い TTL が使えるのは、パージ API のレート制限と同時実行数の上限が書き込みの頻度に追いつく場合だけです。
 
-CDN 向けヘッダーをカスタマイズするには、`CdnCacheControlHeaderSetter` を参考に `CdnCacheControlHeaderSetterInterface` を実装して束縛します。
+CDN 向けヘッダーを変えるには、`CdnCacheControlHeaderSetterInterface` を実装して束縛します。`__invoke(ResourceObject $ro, ?int $sMaxAge)` は CDN にキャッシュさせる 200 のレスポンスごとに呼ばれ、`$sMaxAge` にはリソースが指定した CDN の TTL（指定がなければ `null`）が渡ります。CDN 向けのヘッダーを `$ro->headers` に書き込みます。
 
 ## キャッシュ無効化
 
@@ -231,6 +236,37 @@ $this->repository->purge(new Uri('app://self/articles?page=2')); // ?page=2 だ�
 ```php
 $this->repository->invalidateTags(['template_a', 'campaign_b']);
 ```
+
+### アプリケーション全体の無効化
+
+サイト全体の設定のように、すべてのページの表示を変える書き込みには`#[PurgeAll]`を付けます。メソッドの実行後に、保存したすべてのエントリ（`page://`も`app://`も）を、サーバーサイドとCDNの両方で無効化します。特定のリソースに依存するリソースは、`#[Embed]`、`#[DependsOn]`、`#[Purge]`で宣言します。
+
+`#[PurgeAll]`には`AppSurrogateKeyModule`が必要です。このモジュールのキーは、保存するすべてのエントリと、保存したレスポンスの`Surrogate-Key`に加わります：
+
+```php
+use BEAR\QueryRepository\AppSurrogateKeyModule;
+
+$this->install(new AppSurrogateKeyModule('my-app'));
+```
+
+```php
+use BEAR\RepositoryModule\Annotation\PurgeAll;
+
+class SiteSetting extends ResourceObject
+{
+    #[PurgeAll]
+    public function onPut(string $title): static
+    {
+        // ...
+        return $this;
+    }
+}
+```
+
+* 無効化するのは、`onPost()`、`onPut()`、`onPatch()`、`onDelete()`が400未満のレスポンスを返したときだけです。
+* `AppSurrogateKeyModule`がないと、メソッドを実行する前に`AppSurrogateKeyNotBound`を投げます。
+* モジュールを入れる前に保存したエントリはキーを持ちません。最初のデプロイでは、サーバーサイドのキャッシュを消すか`CacheVersionModule`のバージョンを上げ、CDNのキャッシュも消します。バージョンを上げてもCDNのキャッシュは消えません。
+* CDNの無効化には`PurgerInterface`の束縛（`FastlyModule`など）が必要です。
 
 ### CDNでタグの無効化
 
@@ -358,6 +394,18 @@ CDNのキャッシュコントロールについてはBEAR.Sundayが自動で行
 
 ```php
 ResponseHeader::CACHE_CONTROL => CacheControl::NO_STORE
+```
+
+`#[NoHttpCache]`を付けたリソースの`onGet()`は、ステータスに関わらず`Cache-Control: private, no-store, no-cache, must-revalidate`を返します。`#[Cacheable]`、`#[CacheableResponse]`、`#[DonutCache]`とは一緒に使えず、取得すると`UnstorableDeclaration`を投げます：
+
+```php
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+
+#[NoHttpCache]
+class Cart extends ResourceObject
+{
+    // ...
+}
 ```
 
 `#[Cacheable]`、`#[CacheableResponse]`、`#[DonutCache]`のリソースが自身で`Cache-Control`を`private`または`no-store`にした場合（`$headers`プロパティの既定値に`CacheControl::NO_STORE`を指定した場合も同様です）、そのレスポンスはサーバーサイドに保存されません。指定したヘッダーはそのまま残り、CDN向けのヘッダーだけが取り除かれます。`no-store`のレスポンスに`max-age`が付与されることもありません。
