@@ -98,13 +98,33 @@ Not packed: tests
 
 ## Running
 
-```bash
-php app.phar get '/index?name=BEAR'
+The archive built above boots `prod-hal-app`, the context `public/index.php` uses, and serves web requests through php-fpm (below). That context takes the request from the web server, so `php app.phar get` from the command line fails.
+
+To run from the command line, build a CLI context with `bin/page.php` as the entry.
+
+```php
+<?php
+// bin/compile.php
+use BEAR\Package\Compiler;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ini_set('memory_limit', '-1');
+$context = 'prod-cli-hal-app';
+$compiler = new Compiler('MyVendor\MyProject', $context, dirname(__DIR__));
+$code = $compiler();
+exit($code === 0 ? $compiler->phar('bin/page.php') : $code);
 ```
 
-The phar stub runs `public/index.php` inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/app.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
+`bin/page.php` boots the context named in `BEAR_CONTEXT`. Without it, it tries to boot `dev-cli-hal-app`, which was not compiled, and fails.
 
-php-fpm cannot run the archive directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
+```bash
+BEAR_CONTEXT=prod-cli-hal-app php app.phar get '/index?name=BEAR'
+```
+
+The phar stub runs the entry point inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/app.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
+
+For web requests, use the `prod-hal-app` archive. php-fpm cannot run it directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
 
 ```php
 <?php
@@ -134,19 +154,19 @@ The compiled `autoload.php` is included too, so an entry point that requires `di
 Running is the same. Use this binary instead of the host's `php`.
 
 ```bash
-./buildroot/bin/php app.phar get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php app.phar get '/index?name=BEAR'
 ```
 
 For php-fpm, start `./buildroot/bin/php-fpm` with the `php-fpm.conf` the host's php-fpm uses, passed with `-y`. The entry point placement and the opcache and `opcache.preload` settings are the same as with the host's PHP.
 
 ### One executable (CLI) {#one-executable}
 
-For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the archive.
+For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the archive built for the command line.
 
 ```bash
 cat micro.sfx app.phar > myapp
 chmod +x myapp
-./myapp get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./myapp get '/index?name=BEAR'
 ```
 
 The result is one executable that carries PHP, its extensions, the application and its compiled DI scripts. It can be renamed, copied to another machine of the same platform, and started from any directory, and it writes only where [ReadOnlyAppModule](#readonlyappmodule) says. The micro SAPI runs one script and exits; it has no FPM counterpart for serving requests, so the web entry point stays with php-fpm and the archive beside it. This is for commands and [BEAR.Cli](cli.html) tools. A prebuilt `micro.sfx` for each PHP version and platform is at [dl.static-php.dev](https://dl.static-php.dev/static-php-cli/common/).

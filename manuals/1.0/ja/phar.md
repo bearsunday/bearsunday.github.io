@@ -98,13 +98,33 @@ Not packed: tests
 
 ## 実行する
 
-```bash
-php app.phar get '/index?name=BEAR'
+ここまでに作ったアーカイブは、`public/index.php`と同じ`prod-hal-app`で起動し、php-fpmでWebのリクエストに応えます（後述）。この context はリクエストをWebサーバーから受け取るので、コマンドラインから`php app.phar get`を実行すると失敗します。
+
+コマンドラインで実行するには、CLIの context を、`bin/page.php`をエントリにしてPharにします。
+
+```php
+<?php
+// bin/compile.php
+use BEAR\Package\Compiler;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ini_set('memory_limit', '-1');
+$context = 'prod-cli-hal-app';
+$compiler = new Compiler('MyVendor\MyProject', $context, dirname(__DIR__));
+$code = $compiler();
+exit($code === 0 ? $compiler->phar('bin/page.php') : $code);
 ```
 
-Pharのスタブがアーカイブ内の`public/index.php`を実行します。このとき`src/Injector.php`の`dirname(__DIR__)`は`phar:///path/app.phar`になります。エントリポイントのコードは[Read-only deployment](production.html#writable-paths)と同じで、変更は必要ありません。
+`bin/page.php`は`BEAR_CONTEXT`で指定した context で起動します。指定しないと、コンパイルしていない`dev-cli-hal-app`で起動しようとして失敗します。
 
-php-fpmはアーカイブを直接実行できないので、エントリポイントをアーカイブと同じディレクトリに置き、そこからアーカイブ内のオートローダーを読み込みます。
+```bash
+BEAR_CONTEXT=prod-cli-hal-app php app.phar get '/index?name=BEAR'
+```
+
+Pharのスタブがアーカイブ内のエントリポイントを実行します。このとき`src/Injector.php`の`dirname(__DIR__)`は`phar:///path/app.phar`になります。エントリポイントのコードは[Read-only deployment](production.html#writable-paths)と同じで、変更は必要ありません。
+
+Webのリクエストには`prod-hal-app`のアーカイブを使います。php-fpmはアーカイブを直接実行できないので、エントリポイントをアーカイブと同じディレクトリに置き、そこからアーカイブ内のオートローダーを読み込みます。
 
 ```php
 <?php
@@ -134,19 +154,19 @@ static-php-cliは`php`と`php-fpm`を作ります。ふつうにインストー�
 実行方法は同じです。ホストの`php`の代わりにこのバイナリを使います。
 
 ```bash
-./buildroot/bin/php app.phar get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php app.phar get '/index?name=BEAR'
 ```
 
 php-fpmを使う場合は、ホストのphp-fpmで使っている`php-fpm.conf`を`-y`で渡して`./buildroot/bin/php-fpm`を起動します。エントリポイントの置き方も、opcacheと`opcache.preload`の設定も、ホストのPHPと同じです。
 
 ### 1つの実行ファイル（CLI） {#one-executable}
 
-コマンドラインのアプリケーションなら、アーカイブとPHPを1ファイルにできます。`--build-micro`はmicro SAPIを`micro.sfx`としてビルドします。後ろに付け足されたものを実行するPHPです。アーカイブを付け足します。
+コマンドラインのアプリケーションなら、アーカイブとPHPを1ファイルにできます。`--build-micro`はmicro SAPIを`micro.sfx`としてビルドします。後ろに付け足されたものを実行するPHPです。コマンドライン用に作ったアーカイブを付け足します。
 
 ```bash
 cat micro.sfx app.phar > myapp
 chmod +x myapp
-./myapp get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./myapp get '/index?name=BEAR'
 ```
 
 できるのは、PHPとその拡張、アプリケーションとコンパイル済みDIスクリプトを持った1つの実行ファイルです。名前を変えても、同じプラットフォームの別のマシンにコピーしても、どのディレクトリから起動しても動き、書き込むのは[ReadOnlyAppModule](#readonlyappmodule)が決めた場所だけです。micro SAPIは1つのスクリプトを実行して終了するだけで、リクエストを処理するFPM相当のものはありません。Webのエントリポイントはphp-fpmと、その隣のアーカイブのままです。これはコマンドや[BEAR.Cli](cli.html)のツール向けです。PHPバージョンとプラットフォームごとのビルド済み`micro.sfx`は[dl.static-php.dev](https://dl.static-php.dev/static-php-cli/common/)にあります。
