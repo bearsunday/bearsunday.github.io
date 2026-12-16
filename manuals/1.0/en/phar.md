@@ -80,7 +80,7 @@ exit($code === 0 ? $compiler->phar() : $code); // exit($code) to compile only
 ```
 
 The script needs the application name, the context to boot (the same one `public/index.php` uses), and the application directory. Nothing else has to be written.
-What goes into the archive is decided by the framework: only named top-level directories are included, namely `src`, `public`, `bin`, `vendor`, `var`, and wherever an imported application sits. Of `var/`, only this build's `var/build/{context}` is included, which holds the DI scripts with their compile marker and whatever [compile steps](production.html#compile-steps) wrote. `var/log` and `var/tmp` are not included, nor are `.env`, `autoload.php`, and `tests/`. Of the files at the application root, only `preload.php` is included. The directories left out are printed as `Not packed:` after the compile. The marker is `.bear-compile.json` (`app`, `context`, `time`), and `phar()` reads it to check that the build was compiled. The `.env` file itself is not included, but if its values are bound as instances they are recorded in the DI scripts and included in the archive. In that case, treat the archive as a secret too. `phar.readonly` is handled in a child process, so there is no ini flag to remember.
+What goes into the archive is decided by the framework: only named top-level directories are included, namely `src`, `public`, `bin`, `vendor`, `var`, and wherever an imported application sits. Of `var/`, only this build's `var/build/{context}` is included, which holds the DI scripts with their compile marker and whatever [compile steps](production.html#compile-steps) wrote. `var/log` and `var/tmp` are not included, nor are `.env` and `tests/`. Of the files at the application root, only the `preload.php` and `autoload.php` the compile writes are included. The directories left out are printed as `Not packed:` after the compile. The marker is `.bear-compile.json` (`app`, `context`, `time`), and `phar()` reads it to check that the build was compiled. The `.env` file itself is not included, but if its values are bound as instances they are recorded in the DI scripts and included in the archive. In that case, treat the archive as a secret too. `phar.readonly` is handled in a child process, so there is no ini flag to remember.
 
 ```bash
 php bin/compile.php
@@ -98,13 +98,36 @@ Not packed: tests
 
 ## Running
 
-```bash
-php app.phar get '/index?name=BEAR'
+The archive built above boots `prod-hal-app`, the context `public/index.php` uses, and serves web requests through php-fpm (below). That context takes the request from the web server, so `php app.phar get` from the command line fails.
+
+To run from the command line, build a CLI context with `bin/page.php` as the entry.
+
+```php
+<?php
+// bin/compile.php
+use BEAR\Package\Compiler;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+ini_set('memory_limit', '-1');
+$context = 'prod-cli-hal-app';
+$compiler = new Compiler('MyVendor\MyProject', $context, dirname(__DIR__));
+$code = $compiler();
+exit($code === 0 ? $compiler->phar('bin/page.php') : $code);
 ```
 
-The phar stub runs `public/index.php` inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/app.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
+`phar()` writes `app.phar` here too, overwriting the web archive. Rename the CLI archive, and build the web archive again if you need both.
 
-php-fpm cannot run the archive directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
+`bin/page.php` boots the context named in `BEAR_CONTEXT`. Without it, it tries to boot `dev-cli-hal-app`, which was not compiled, and fails.
+
+```bash
+mv app.phar cli.phar
+BEAR_CONTEXT=prod-cli-hal-app php cli.phar get '/index?name=BEAR'
+```
+
+The phar stub runs the entry point inside the archive, so `dirname(__DIR__)` in `src/Injector.php` is `phar:///path/cli.phar`. The entry point code is the same as in [Read-only deployment](production.html#writable-paths) and needs no change.
+
+For web requests, use the `prod-hal-app` archive, `app.phar`. php-fpm cannot run it directly, so put the entry point in the same directory as the archive and load the autoloader from inside it.
 
 ```php
 <?php
@@ -120,7 +143,7 @@ exit((new MyVendor\MyProject\Bootstrap())('prod-hal-app', $GLOBALS, $_SERVER));
 opcache.preload=phar:///path/to/app.phar/preload.php
 ```
 
-`autoload.php` is not included in the archive. With preload, [autoload.php is no longer needed](production.html#autoloadphp). The `preload.php` the compile wrote cannot be used from beside the archive. Its requires are written relative to its own directory, and there is no `vendor/` outside the archive, so startup fails with `Failed opening required '…/vendor/autoload.php'`. Also, `preload.php` is overwritten at `{appDir}/preload.php` on every compile, so run `phar()` for the context you compiled last. If another context's `preload.php` remains, `PharPreloadForAnotherBuildException` is thrown.
+The compiled `autoload.php` is included too, so an entry point that requires `dirname(__DIR__) . '/autoload.php'`, as the skeleton's does, boots from the archive. The `preload.php` the compile wrote cannot be used from beside the archive. Its requires are written relative to its own directory, and there is no `vendor/` outside the archive, so startup fails with `Failed opening required '…/vendor/autoload.php'`. Also, `preload.php` is overwritten at `{appDir}/preload.php` on every compile, so run `phar()` for the context you compiled last. If another context's `preload.php` remains, `PharPreloadForAnotherBuildException` is thrown.
 
 ## A binary with PHP built in {#one-binary}
 
@@ -134,19 +157,19 @@ opcache.preload=phar:///path/to/app.phar/preload.php
 Running is the same. Use this binary instead of the host's `php`.
 
 ```bash
-./buildroot/bin/php app.phar get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./buildroot/bin/php cli.phar get '/index?name=BEAR'
 ```
 
 For php-fpm, start `./buildroot/bin/php-fpm` with the `php-fpm.conf` the host's php-fpm uses, passed with `-y`. The entry point placement and the opcache and `opcache.preload` settings are the same as with the host's PHP.
 
 ### One executable (CLI) {#one-executable}
 
-For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the archive.
+For a command-line application, the archive and PHP can be one file. `--build-micro` builds the micro SAPI as `micro.sfx`, a PHP that runs whatever is appended to it. Append the CLI archive.
 
 ```bash
-cat micro.sfx app.phar > myapp
+cat micro.sfx cli.phar > myapp
 chmod +x myapp
-./myapp get '/index?name=BEAR'
+BEAR_CONTEXT=prod-cli-hal-app ./myapp get '/index?name=BEAR'
 ```
 
 The result is one executable that carries PHP, its extensions, the application and its compiled DI scripts. It can be renamed, copied to another machine of the same platform, and started from any directory, and it writes only where [ReadOnlyAppModule](#readonlyappmodule) says. The micro SAPI runs one script and exits; it has no FPM counterpart for serving requests, so the web entry point stays with php-fpm and the archive beside it. This is for commands and [BEAR.Cli](cli.html) tools. A prebuilt `micro.sfx` for each PHP version and platform is at [dl.static-php.dev](https://dl.static-php.dev/static-php-cli/common/).
@@ -162,9 +185,9 @@ php /srv/releases/2026-08-23.phar get '/index?name=BEAR'
 
 Renaming the file or running it from another directory works the same.
 
-## Caveat
+## Caveat {#caveat}
 
-**Do not build runtime file paths in a module's `configure()`.** In a compiled application, `configure()` runs once at compile time and is not called at runtime. Values computed in `configure()` are recorded in the DI scripts as strings. It makes no difference whether the path came from `$this->appMeta->appDir` or `__DIR__`. Paths of files read at runtime, such as templates and SQL files, are built from `__DIR__` in the class that reads them, or decided at request time by a Provider. `tmpDir` and `logDir` are the write directories `ReadOnlyAppModule` sets, so they can be used as they are.
+**Build a path in a module from `$this->appMeta->appDir`, not from `__DIR__`.** In a compiled application, `configure()` runs once at compile time and is not called at runtime, so the paths it builds are recorded in the DI scripts as strings. `phar()` compiles the DI scripts again with `appDir` set to the archive's alias, `phar://app.phar`, so a path built from `$this->appMeta->appDir`, such as one to templates or SQL files, points inside the archive wherever it is copied or renamed. A path built from `__DIR__` is a path on the build machine, and `phar()` stops with `PharPathLeakException` naming the script that holds it. `tmpDir` and `logDir` are the write directories `ReadOnlyAppModule` sets, so they can be used as they are. This requires BEAR.Package 1.28 or later.
 
 ## Imported applications
 
@@ -203,9 +226,10 @@ These errors are detected at build time. The message includes the path concerned
 | `PharPreloadForAnotherBuildException` | The `preload.php` at the application root belongs to another context. Run `phar()` for the context you compiled last |
 | `PharImportsUnreadableException` | The compiled container declares its imports in a form this version of BEAR.Package cannot read. Recompile with the same version |
 | `PharWritesInsideArchiveException` | The host or an imported application was compiled to write inside the application directory. Install `ReadOnlyAppModule` and recompile |
+| `PharPathLeakException` | A DI script holds a path on the build machine, such as one a module built from `__DIR__`. Build the path from `$this->appMeta->appDir` ([Caveat](#caveat)) |
 | `PharImportOutsideTreeException` | An imported application is outside the application directory |
 | `PharEntryNotFoundException` | No `public/index.php`. To use another file as the entry, pass it to `phar()` |
-| `PharEntryNotPackedException` | The file given as the entry is not included in the archive. Of the files at the application root, only `preload.php` is |
+| `PharEntryNotPackedException` | The file given as the entry is not included in the archive. Of the files at the application root, only `preload.php` and `autoload.php` are |
 | `PharStaleOutputException` | A previous archive remained at the output path and could not be removed |
 | `PharSymlinkedDirectoryException` | A directory inside the application directory is a symlink, which `Phar` cannot add |
 
