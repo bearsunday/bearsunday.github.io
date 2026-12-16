@@ -268,7 +268,7 @@ class SiteSetting extends ResourceObject
 
 * It runs only for `onPost()`, `onPut()`, `onPatch()` and `onDelete()`, and only when the response is below 400.
 * Without `AppSurrogateKeyModule`, the method throws `AppSurrogateKeyNotBound` before it runs.
-* Entries stored before the module was installed do not carry the key. On the first deploy, clear the server-side and CDN caches, or bump the `CacheVersionModule` version.
+* Entries stored before the module was installed do not carry the key. On the first deploy, clear the server-side cache or bump the `CacheVersionModule` version, and clear the CDN cache; a version bump does not reach the CDN.
 * Invalidating the CDN requires a `PurgerInterface` binding, such as `FastlyModule`.
 
 ### Tag Invalidation in CDN

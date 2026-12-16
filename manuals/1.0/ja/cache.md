@@ -265,7 +265,7 @@ class SiteSetting extends ResourceObject
 
 * 無効化するのは、`onPost()`、`onPut()`、`onPatch()`、`onDelete()`が400未満のレスポンスを返したときだけです。
 * `AppSurrogateKeyModule`がないと、メソッドを実行する前に`AppSurrogateKeyNotBound`を投げます。
-* モジュールを入れる前に保存したエントリはキーを持ちません。最初のデプロイでは、サーバーサイドとCDNのキャッシュを消すか、`CacheVersionModule`のバージョンを上げます。
+* モジュールを入れる前に保存したエントリはキーを持ちません。最初のデプロイでは、サーバーサイドのキャッシュを消すか`CacheVersionModule`のバージョンを上げ、CDNのキャッシュも消します。バージョンを上げてもCDNのキャッシュは消えません。
 * CDNの無効化には`PurgerInterface`の束縛（`FastlyModule`など）が必要です。
 
 ### CDNでタグの無効化
