@@ -205,7 +205,7 @@ class BlogPosting extends ResourceObject
 
 For event-driven content, changes to the content must be reflected in the cache immediately. The default CDN TTL therefore depends on the installed CDN module: one year with `FastlyModule` or `AkamaiModule`, which purge by tag on each command, and 10 seconds otherwise (`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`). A long TTL works only when the CDN's purge API, with its rate and concurrency limits, keeps up with your writes.
 
-To customize the CDN cache-control header, bind your own implementation of `CdnCacheControlHeaderSetterInterface` referencing `CdnCacheControlHeaderSetter`.
+To change the CDN headers, implement and bind `CdnCacheControlHeaderSetterInterface`. Its `__invoke(ResourceObject $ro, ?int $sMaxAge)` is called for each 200 response the CDN may cache, with the CDN TTL the resource specified, or `null` when it specified none. Write the CDN headers to `$ro->headers`.
 
 ## Cache invalidation
 
@@ -239,6 +239,38 @@ A required parameter stays in the group tag under the key the request used. For 
 ```php
 $this->repository->invalidateTags(['template_a', 'campaign_b']);
 ```
+
+### Invalidate the whole application
+
+Add `#[PurgeAll]` to a write that changes what every page shows, such as site-wide settings. After the method runs, it invalidates every stored entry, `page://` and `app://` alike, on the server and on the CDN. A resource that depends on another is declared with `#[Embed]`, `#[DependsOn]` or `#[Purge]` instead.
+
+`#[PurgeAll]` requires `AppSurrogateKeyModule`. Its key is added to every stored entry and to the `Surrogate-Key` of each stored response:
+
+```php
+use BEAR\QueryRepository\AppSurrogateKeyModule;
+
+$this->install(new AppSurrogateKeyModule('my-app'));
+```
+
+```php
+use BEAR\RepositoryModule\Annotation\PurgeAll;
+
+class SiteSetting extends ResourceObject
+{
+    #[PurgeAll]
+    public function onPut(string $title): static
+    {
+        // ...
+        return $this;
+    }
+}
+```
+
+* It runs only for `onPost()`, `onPut()`, `onPatch()` and `onDelete()`, and only when the response is below 400.
+* Without `AppSurrogateKeyModule`, the method throws `AppSurrogateKeyNotBound` before it runs.
+* Entries stored before the module was installed do not carry the key. On the first deploy, clear the server-side and CDN caches, or bump the `CacheVersionModule` version.
+* Invalidating the CDN requires a `PurgerInterface` binding, such as `FastlyModule`.
+
 ### Tag Invalidation in CDN
 
 In order to enable tag-based cache invalidation in CDN, you need to implement and bind `PurgerInterface`.
@@ -363,6 +395,18 @@ Always specify content that cannot be cached.
 
 ```php
 ResponseHeader::CACHE_CONTROL => CacheControl::NO_STORE
+```
+
+With `#[NoHttpCache]`, a resource's `onGet()` returns `Cache-Control: private, no-store, no-cache, must-revalidate` whatever its status. It cannot be combined with `#[Cacheable]`, `#[CacheableResponse]` or `#[DonutCache]`; a GET of such a resource throws `UnstorableDeclaration`:
+
+```php
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+
+#[NoHttpCache]
+class Cart extends ResourceObject
+{
+    // ...
+}
 ```
 
 If a `#[Cacheable]`/`#[CacheableResponse]`/`#[DonutCache]` response sets its own `Cache-Control` to `private` or `no-store` - including a `$headers` property default such as `CacheControl::NO_STORE` - that response is not stored server-side. Its own header is kept, and the CDN-facing headers are removed. No `max-age` is appended to a `no-store` response.

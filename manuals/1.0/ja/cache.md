@@ -203,7 +203,7 @@ class BlogPosting extends ResourceObject
 
 イベントドリブン型コンテンツでは、コンテンツが変更されたらキャッシュにすぐ反映される必要があります。そのため CDN の TTL の既定値は、インストールした CDN のモジュールで変わります。コマンドごとにタグでパージする `FastlyModule` と `AkamaiModule` では 1 年、それ以外では 10 秒（`CDN-Cache-Control: max-age=10, stale-while-revalidate=10`）です。長い TTL が使えるのは、パージ API のレート制限と同時実行数の上限が書き込みの頻度に追いつく場合だけです。
 
-CDN 向けヘッダーをカスタマイズするには、`CdnCacheControlHeaderSetter` を参考に `CdnCacheControlHeaderSetterInterface` を実装して束縛します。
+CDN 向けヘッダーを変えるには、`CdnCacheControlHeaderSetterInterface` を実装して束縛します。`__invoke(ResourceObject $ro, ?int $sMaxAge)` は CDN にキャッシュさせる 200 のレスポンスごとに呼ばれ、`$sMaxAge` にはリソースが指定した CDN の TTL（指定がなければ `null`）が渡ります。CDN 向けのヘッダーを `$ro->headers` に書き込みます。
 
 ## キャッシュ無効化
 
@@ -236,6 +236,37 @@ $this->repository->purge(new Uri('app://self/articles?page=2')); // ?page=2 だ�
 ```php
 $this->repository->invalidateTags(['template_a', 'campaign_b']);
 ```
+
+### アプリケーション全体の無効化
+
+サイト全体の設定のように、すべてのページの表示を変える書き込みには`#[PurgeAll]`を付けます。メソッドの実行後に、保存したすべてのエントリ（`page://`も`app://`も）を、サーバーサイドとCDNの両方で無効化します。特定のリソースに依存するリソースは、`#[Embed]`、`#[DependsOn]`、`#[Purge]`で宣言します。
+
+`#[PurgeAll]`には`AppSurrogateKeyModule`が必要です。このモジュールのキーは、保存するすべてのエントリと、保存したレスポンスの`Surrogate-Key`に加わります：
+
+```php
+use BEAR\QueryRepository\AppSurrogateKeyModule;
+
+$this->install(new AppSurrogateKeyModule('my-app'));
+```
+
+```php
+use BEAR\RepositoryModule\Annotation\PurgeAll;
+
+class SiteSetting extends ResourceObject
+{
+    #[PurgeAll]
+    public function onPut(string $title): static
+    {
+        // ...
+        return $this;
+    }
+}
+```
+
+* 無効化するのは、`onPost()`、`onPut()`、`onPatch()`、`onDelete()`が400未満のレスポンスを返したときだけです。
+* `AppSurrogateKeyModule`がないと、メソッドを実行する前に`AppSurrogateKeyNotBound`を投げます。
+* モジュールを入れる前に保存したエントリはキーを持ちません。最初のデプロイでは、サーバーサイドとCDNのキャッシュを消すか、`CacheVersionModule`のバージョンを上げます。
+* CDNの無効化には`PurgerInterface`の束縛（`FastlyModule`など）が必要です。
 
 ### CDNでタグの無効化
 
@@ -363,6 +394,18 @@ CDNのキャッシュコントロールについてはBEAR.Sundayが自動で行
 
 ```php
 ResponseHeader::CACHE_CONTROL => CacheControl::NO_STORE
+```
+
+`#[NoHttpCache]`を付けたリソースの`onGet()`は、ステータスに関わらず`Cache-Control: private, no-store, no-cache, must-revalidate`を返します。`#[Cacheable]`、`#[CacheableResponse]`、`#[DonutCache]`とは一緒に使えず、取得すると`UnstorableDeclaration`を投げます：
+
+```php
+use BEAR\RepositoryModule\Annotation\NoHttpCache;
+
+#[NoHttpCache]
+class Cart extends ResourceObject
+{
+    // ...
+}
 ```
 
 `#[Cacheable]`、`#[CacheableResponse]`、`#[DonutCache]`のリソースが自身で`Cache-Control`を`private`または`no-store`にした場合（`$headers`プロパティの既定値に`CacheControl::NO_STORE`を指定した場合も同様です）、そのレスポンスはサーバーサイドに保存されません。指定したヘッダーはそのまま残り、CDN向けのヘッダーだけが取り除かれます。`no-store`のレスポンスに`max-age`が付与されることもありません。
