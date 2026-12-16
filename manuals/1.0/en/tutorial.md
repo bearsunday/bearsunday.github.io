@@ -674,8 +674,6 @@ cat var/log/cli-hal-api-app/weekday.log
 Next, let's turn this API application into an HTML application.
 In addition to the current `app` resource, add a `page` resource in `src/Resource/Page/Index.php`.
 
-See [URI Template](uri_template.html) for the notation.
-
 ```php
 <?php
 
@@ -701,6 +699,8 @@ class Index extends ResourceObject
     }
 }
 ```
+
+See [URI Template](uri_template.html) for the notation.
 
 The page resource class is essentially the same as the app resource class, just with different locations and roles.
 Linking with `_self` copies the `app://self/weekday` resource onto itself.

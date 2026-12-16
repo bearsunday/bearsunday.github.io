@@ -80,8 +80,6 @@ public function onGet()
 
 他のリソースを静的に埋め込むには`#[Embed]`アトリビュートを使い、動的に埋め込むには`body`にリクエストを代入します：
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 #[Embed(rel="todos", src="/todos{?status}")]
 #[Embed(rel="me", src="/me")]
@@ -93,6 +91,8 @@ public function onGet(string $status): static
 ```php
 $this->body['_embedded']['todos'] = $this->resource->uri('app://self/todos');
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 ## APIドキュメント
 

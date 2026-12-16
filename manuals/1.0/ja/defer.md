@@ -66,8 +66,6 @@ protected function configure(): void
 
 リクエストを受け取るリソースに`#[Defer]`を付け、遅延する`#[Link]`のrel名を列挙します。各relの`href`はメソッド実行後のリソースボディに対して解決されるので、URIをハードコードする必要はありません。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 use BEAR\Defer\Attribute\Defer;
 use BEAR\Resource\Annotation\Link;
@@ -93,6 +91,8 @@ class Article extends ResourceObject
     }
 }
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 メソッドには遅延処理を呼び出すコードを書きません。`#[Defer]`は`#[Link]`を参照する**宣言**であり、後続処理の起動はフレームワークが行います。遷移はハイパーメディア駆動のまま保たれ、ALPSにも遅延遷移として現れます。
 

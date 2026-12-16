@@ -44,10 +44,10 @@ permalink: /manuals/1.0/ja/database.html
 
 `BEAR.Projection`はSQLベースのプロジェクションを型付きバリューオブジェクトにマップします。プロジェクションは`query://`スキームでリソースとして公開され、`#[Embed]`と組み合わせて[並列実行](async.html)できます。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 #[Embed(rel: 'profile', src: 'query://self/user_profile{?id}')]
 #[Embed(rel: 'orders', src: 'query://self/user_orders{?id}')]
 public function onGet(string $id): static
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。

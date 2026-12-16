@@ -22,13 +22,13 @@ public function setLogger(LoggerInterface $logger)
 public function setLogger(LoggerInterface $logger)
 ```
 
-See [URI Template](uri_template.html) for the notation.
-
 ```php?start_inline
 #[Embed(rel: 'weather', src: 'app://self/weather{?date}')]
 #[Link(rel: 'event', href: 'app://self/event{?news_date}')]
 public function onGet(string $date): self
 ```
+
+See [URI Template](uri_template.html) for the notation.
 
 ## Apply to parameters
 

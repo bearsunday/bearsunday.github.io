@@ -13,8 +13,6 @@ RESTではリソースは他のリソースと接続されています。リン�
 
 他のリソースの状態を`get`する代わりに`#[Embed]`でリソースを埋め込みます。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 // OK but not the best
 class Index extends ResourceObject
@@ -42,6 +40,8 @@ class Index extends ResourceObject
     }
 }
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 ### #[Link]
 

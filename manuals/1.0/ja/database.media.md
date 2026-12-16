@@ -343,8 +343,6 @@ public function __invoke(Uuid $uuid = null): void; // UUIDが生成され渡さ�
 
 `#[Pager]`アトリビュートでSELECTクエリーをページングできます。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 use Ray\MediaQuery\Annotation\DbQuery;
 use Ray\MediaQuery\Annotation\Pager;
@@ -356,6 +354,8 @@ interface TodoList
     public function __invoke(): PagesInterface;
 }
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 `count()`で件数、`getNbPages()`で総ページ数が取得でき、ページ番号で配列アクセスをするとページオブジェクトが取得できます。`PagesInterface`はSQL遅延実行オブジェクトです。
 

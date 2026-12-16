@@ -70,8 +70,6 @@ content-type: text/html; charset=utf-8
 
 `#[Link]`で宣言したリンクは、テンプレートで`$_link`として使えます（BEAR.QiqModule 2.2以降）。`href`と`title`はHALの`_links`と同じ文字列です。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 #[Link(rel: 'next', href: '/articles{?page}', title: '次へ')]
 public function onGet(int $page = 1): static
@@ -85,6 +83,8 @@ public function onGet(int $page = 1): static
 ```
 {% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 宣言していないrelを読むと`LinkException`になります。
 

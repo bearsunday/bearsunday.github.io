@@ -681,8 +681,6 @@ cat var/log/cli-hal-api-app/weekday.log
 これまでのAPIアプリケーションに、HTML出力機能を追加してみましょう。
 既存の`app`リソースに加えて、新しく`src/Resource/Page/Index.php`に`page`リソースを作成します。
 
-URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
-
 ```php
 <?php
 
@@ -708,6 +706,8 @@ class Index extends ResourceObject
     }
 }
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
 
 `page`リソースクラスは`app`リソースと同じクラスですが、HTML表示に特化した役割を持たせたい時などに公開リソースとして`page`リソースを使い、内部のリソースとして`app`リソースを使ったりと役割を変えて使えます。
 

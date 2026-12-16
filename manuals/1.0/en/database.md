@@ -42,12 +42,12 @@ Modules are provided for using the database. They are all independent libraries 
 
 `BEAR.Projection` provides SQL-based projections mapped to typed value objects. Projections are exposed as resources via the `query://` scheme and can be embedded with `#[Embed]` for [parallel execution](async.html).
 
-See [URI Template](uri_template.html) for the notation.
-
 ```php
 #[Embed(rel: 'profile', src: 'query://self/user_profile{?id}')]
 #[Embed(rel: 'orders', src: 'query://self/user_orders{?id}')]
 public function onGet(string $id): static
 ```
+
+See [URI Template](uri_template.html) for the notation.
 
 ----

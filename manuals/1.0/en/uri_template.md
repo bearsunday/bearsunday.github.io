@@ -26,7 +26,7 @@ echo uri_template('app://self/tag{?id}', ['id' => 7]);
 
 ## Notation
 
-Use `{x}` and `{?x}`. For a parameter that may be absent, use `{?x}`.
+BEAR mostly uses `{x}` and `{?x}`. For a parameter that may be absent, use `{?x}`.
 
 | Notation | Template | No value | x=7 |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Use `{x}` and `{?x}`. For a parameter that may be absent, use `{?x}`.
 
 (`app://self/` is omitted.)
 
-With no value, `{x}` and `{+x}` become an empty string and the surrounding characters stay (`?id=`). Every other notation disappears together with its own character (`?`, `&`, `/`, `.`, `;`, `#`).
+With no value (a missing key or `null`), `{x}` and `{+x}` become an empty string and the surrounding characters stay (`?id=`). Every other notation disappears together with its own character (`?`, `&`, `/`, `.`, `;`, `#`). An empty string counts as a value (`tag{?x}` with `x` as `''` gives `tag?x=`).
 
 Variables separated by commas, as in `{?x,y}`, form a query from the ones that have values.
 

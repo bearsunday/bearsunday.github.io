@@ -69,8 +69,6 @@ content-type: text/html; charset=utf-8
 
 A link declared with `#[Link]` is available in the template as `$_link` (BEAR.QiqModule 2.2+). Its `href` and `title` are the strings HAL `_links` carries.
 
-See [URI Template](uri_template.html) for the notation.
-
 ```php?start_inline
 #[Link(rel: 'next', href: '/articles{?page}', title: 'Next')]
 public function onGet(int $page = 1): static
@@ -84,6 +82,8 @@ public function onGet(int $page = 1): static
 ```
 {% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
 ```
+
+See [URI Template](uri_template.html) for the notation.
 
 Reading a rel that is not declared throws `LinkException`.
 

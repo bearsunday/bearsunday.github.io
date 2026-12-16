@@ -141,8 +141,6 @@ Swoole coroutines and an active Xdebug do not run safely together. Run Swoole en
 
 Once a runtime is selected, existing `#[Embed]` resources are automatically executed in parallel.
 
-See [URI Template](uri_template.html) for the notation.
-
 ```php
 class Dashboard extends ResourceObject
 {
@@ -156,6 +154,8 @@ class Dashboard extends ResourceObject
     }
 }
 ```
+
+See [URI Template](uri_template.html) for the notation.
 
 In development, run synchronously via `bin/app.php` for debugging; in production, switch to parallel execution by starting from `bin/async.php`.
 
