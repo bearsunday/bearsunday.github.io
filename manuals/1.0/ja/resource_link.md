@@ -14,7 +14,7 @@ permalink: /manuals/1.0/ja/resource_link.html
 
 ## 外部リンク
 
-リンクをリンクの名前の`rel`（リレーション）と`href`で指定します。`href`には正規のURIの他に[RFC6570 URIテンプレート](https://github.com/ioseb/uri-template)を指定できます。
+リンクをリンクの名前の`rel`（リレーション）と`href`で指定します。`href`には正規のURIの他に[RFC6570 URIテンプレート](https://github.com/ioseb/uri-template)を指定できます（記法は[URIテンプレート](uri_template.html)を参照）。
 
 ```php
     #[Link(rel: 'profile', href: '/profile{?id}')]

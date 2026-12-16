@@ -535,7 +535,7 @@ Add the attribute `#[Embed]` to the Ticket resource.
 
 The request for the resource specified by the `#[Embed]` attribute `src` will be injected into the `rel` key of the body property, and will be lazily evaluated into a string representation when rendered.
 
-For the sake of simplicity, no parameters are passed in this example, but you can pass the values received by the method arguments using the URI template, or you can modify or add parameters to the injected request.
+For the sake of simplicity, no parameters are passed in this example, but you can pass the values received by the method arguments using the [URI template](uri_template.html), or you can modify or add parameters to the injected request.
 See [resource](resource.html) for details.
 
 If you make the request again, you will see that the status of the project resource has been added to the property `_embedded`.

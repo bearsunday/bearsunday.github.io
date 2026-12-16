@@ -86,6 +86,8 @@ public function onGet() {
 
 To embed other resources statically, use the `@Embed` annotation, and to embed it dynamically, assign the "request" to` body`.
 
+See [URI Template](uri_template.html) for the notation.
+
 ```php?start_inline
 #[Embed(rel="todos", src="/todos{?status}")]
 #[Embed(rel="me", src="/me")]

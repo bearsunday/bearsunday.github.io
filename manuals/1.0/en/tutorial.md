@@ -674,6 +674,8 @@ cat var/log/cli-hal-api-app/weekday.log
 Next, let's turn this API application into an HTML application.
 In addition to the current `app` resource, add a `page` resource in `src/Resource/Page/Index.php`.
 
+See [URI Template](uri_template.html) for the notation.
+
 ```php
 <?php
 

@@ -13,6 +13,8 @@ In REST, resources are connected to other resources. Good use of links makes cod
 
 Embed a resource with `#[Embed]` instead of `get` the state of another resource.
 
+See [URI Template](uri_template.html) for the notation.
+
 ```php?start_inline
 // OK but not the best
 class Index extends ResourceObject

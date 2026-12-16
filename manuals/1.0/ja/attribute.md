@@ -24,6 +24,8 @@ public function setLogger(LoggerInterface $logger)
 public function setLogger(LoggerInterface $logger)
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ```php
 #[Embed(rel: 'weather', src: 'app://self/weather{?date}')]
 #[Link(rel: 'event', href: 'app://self/event{?news_date}')]

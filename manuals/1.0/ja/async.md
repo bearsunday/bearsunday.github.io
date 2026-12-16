@@ -141,6 +141,8 @@ Swooleのコルーチンと有効化されたXdebugを併用すると安全に�
 
 ランタイム環境を選択すると、既存の`#[Embed]`リソースは自動的に並列実行されます。
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ```php
 class Dashboard extends ResourceObject
 {

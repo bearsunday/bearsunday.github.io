@@ -343,6 +343,8 @@ public function __invoke(Uuid $uuid = null): void; // UUIDが生成され渡さ�
 
 `#[Pager]`アトリビュートでSELECTクエリーをページングできます。
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ```php
 use Ray\MediaQuery\Annotation\DbQuery;
 use Ray\MediaQuery\Annotation\Pager;

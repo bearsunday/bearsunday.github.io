@@ -39,6 +39,7 @@
 - [Tutorial 3](/manuals/1.0/en/tutorial3.md): CLI application tutorial
 - [Resource Parameters](/manuals/1.0/en/resource_param.md): Parameter binding from requests
 - [Resource Link](/manuals/1.0/en/resource_link.md): Linking resources together
+- [URI Template](/manuals/1.0/en/uri_template.md): RFC 6570 URI templates and how each notation expands
 - [Rendering](/manuals/1.0/en/resource_renderer.md): Output representations (HTML, JSON)
 - [HTML](/manuals/1.0/en/html.md): Template rendering with Twig/Qiq
 - [Form](/manuals/1.0/en/form.md): Form handling and validation

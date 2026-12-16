@@ -343,6 +343,8 @@ public function __invoke(Uuid $uuid = null): void; // UUID is generated and pass
 
 You can paginate SELECT queries with the `#[Pager]` attribute.
 
+See [URI Template](uri_template.html) for the notation.
+
 ```php
 use Ray\MediaQuery\Annotation\DbQuery;
 use Ray\MediaQuery\Annotation\Pager;

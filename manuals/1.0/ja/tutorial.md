@@ -681,6 +681,8 @@ cat var/log/cli-hal-api-app/weekday.log
 これまでのAPIアプリケーションに、HTML出力機能を追加してみましょう。
 既存の`app`リソースに加えて、新しく`src/Resource/Page/Index.php`に`page`リソースを作成します。
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ```php
 <?php
 
