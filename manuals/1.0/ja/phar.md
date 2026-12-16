@@ -80,7 +80,7 @@ exit($code === 0 ? $compiler->phar() : $code); // コンパイルだけなら ex
 ```
 
 このスクリプトに必要なのは、アプリケーション名、起動する context（`public/index.php`と同じもの）、アプリケーションのディレクトリです。残りは書く必要がありません。
-この時何をアーカイブするか（pharファイルに収めるか）はフレームワークの仕事です: アーカイブに入るのは名前の決まったトップレベルのディレクトリだけで、`src`、`public`、`bin`、`vendor`、`var`、そしてインポートしたアプリケーションの置かれた場所です。`var/`のうち入るのはこのビルドの`var/build/{context}`だけで、そこにはコンパイルマーカーを含むDIスクリプトと、[compile step](production.html#compile-steps)が書いたものが入ります。`var/log`と`var/tmp`は入りません。`.env`、`autoload.php`、`tests/`も同じです。ルート直下のファイルで入るのは`preload.php`だけです。残ったディレクトリは`Not packed:`としてコンパイル後に表示されます。マーカーは`.bear-compile.json`（`app`、`context`、`time`）で、`phar()`はこれを見てコンパイル済みのビルドかどうかを判断します。`.env`ファイル自体は入りませんが、その値をインスタンス束縛していればDIスクリプトに記録され、アーカイブに含まれます。その場合はアーカイブも秘密情報として扱う必要があります。`phar.readonly`は子プロセスで処理されるので、iniフラグを覚える必要もありません。
+この時何をアーカイブするか（pharファイルに収めるか）はフレームワークの仕事です: アーカイブに入るのは名前の決まったトップレベルのディレクトリだけで、`src`、`public`、`bin`、`vendor`、`var`、そしてインポートしたアプリケーションの置かれた場所です。`var/`のうち入るのはこのビルドの`var/build/{context}`だけで、そこにはコンパイルマーカーを含むDIスクリプトと、[compile step](production.html#compile-steps)が書いたものが入ります。`var/log`と`var/tmp`は入りません。`.env`と`tests/`も同じです。ルート直下のファイルで入るのは、コンパイルが書く`preload.php`と`autoload.php`だけです。残ったディレクトリは`Not packed:`としてコンパイル後に表示されます。マーカーは`.bear-compile.json`（`app`、`context`、`time`）で、`phar()`はこれを見てコンパイル済みのビルドかどうかを判断します。`.env`ファイル自体は入りませんが、その値をインスタンス束縛していればDIスクリプトに記録され、アーカイブに含まれます。その場合はアーカイブも秘密情報として扱う必要があります。`phar.readonly`は子プロセスで処理されるので、iniフラグを覚える必要もありません。
 
 ```bash
 php bin/compile.php
@@ -120,7 +120,7 @@ exit((new MyVendor\MyProject\Bootstrap())('prod-hal-app', $GLOBALS, $_SERVER));
 opcache.preload=phar:///path/to/app.phar/preload.php
 ```
 
-`autoload.php`はアーカイブに入りません。preloadを使う場合、[autoload.phpは不要になる](production.html#autoloadphp)からです。コンパイルが書いた`preload.php`をアーカイブの隣に置いて使うことはできません。`preload.php`のrequireは自身のディレクトリからの相対パスで書かれていて、アーカイブの外には`vendor/`がないため、起動時に`Failed opening required '…/vendor/autoload.php'`で失敗します。また`preload.php`はコンパイルごとに`{appDir}/preload.php`に上書きされるので、`phar()`は最後にコンパイルした context に対して実行します。別の context の`preload.php`が残っていると`PharPreloadForAnotherBuildException`になります。
+コンパイルした`autoload.php`もアーカイブに入るので、スケルトンのように`dirname(__DIR__) . '/autoload.php'`をrequireするエントリポイントも、アーカイブの中から起動します。コンパイルが書いた`preload.php`をアーカイブの隣に置いて使うことはできません。`preload.php`のrequireは自身のディレクトリからの相対パスで書かれていて、アーカイブの外には`vendor/`がないため、起動時に`Failed opening required '…/vendor/autoload.php'`で失敗します。また`preload.php`はコンパイルごとに`{appDir}/preload.php`に上書きされるので、`phar()`は最後にコンパイルした context に対して実行します。別の context の`preload.php`が残っていると`PharPreloadForAnotherBuildException`になります。
 
 ## PHPを含んだワンバイナリ {#one-binary}
 
@@ -162,9 +162,9 @@ php /srv/releases/2026-08-23.phar get '/index?name=BEAR'
 
 ファイル名を変えても、別のディレクトリから実行しても同じように動きます。
 
-## 注意点
+## 注意点 {#caveat}
 
-**モジュールの`configure()`で実行時のファイルパスを決めることはできません。** コンパイル済みのアプリケーションでは、`configure()`はコンパイル時に一度だけ実行され、実行時には呼ばれません。`configure()`で計算した値はDIスクリプトに文字列として記録されます。出どころが`$this->appMeta->appDir`でも`__DIR__`でも同じです。テンプレートやSQLファイルなど実行時に読むファイルのパスは、それを読むクラスの中で`__DIR__`から組むか、Providerでリクエスト時に決めてください。`tmpDir`と`logDir`は`ReadOnlyAppModule`が決める書き込み先なので、そのまま使えます。
+**モジュールでパスを作るときは、`__DIR__`ではなく`$this->appMeta->appDir`から作ります。** コンパイル済みのアプリケーションでは、`configure()`はコンパイル時に一度だけ実行され、実行時には呼ばれないので、作ったパスはDIスクリプトに文字列として記録されます。`phar()`は`appDir`をアーカイブのエイリアス`phar://app.phar`にしてDIスクリプトをコンパイルし直すので、テンプレートやSQLファイルへのパスを`$this->appMeta->appDir`から作れば、アーカイブをどこにコピーしても、名前を変えても、アーカイブの中を指します。`__DIR__`から作ったパスはビルドしたマシンのパスなので、`phar()`はそのパスを含むスクリプト名を示して`PharPathLeakException`で停止します。`tmpDir`と`logDir`は`ReadOnlyAppModule`が決める書き込み先なので、そのまま使えます。BEAR.Package 1.28以降が必要です。
 
 ## インポートしたアプリケーション
 
@@ -203,9 +203,10 @@ $this->install(new ReadOnlyAppModule());
 | `PharPreloadForAnotherBuildException` | アプリケーションルートの`preload.php`が別の context のもの。最後にコンパイルした context に対して`phar()`を実行します |
 | `PharImportsUnreadableException` | コンパイル済みコンテナのimport宣言が、このバージョンのBEAR.Packageでは読めない形式。同じバージョンで再コンパイルします |
 | `PharWritesInsideArchiveException` | ホストまたはインポートしたアプリケーションが、アプリケーションディレクトリの中に書き込む設定でコンパイルされている。`ReadOnlyAppModule`をインストールして再コンパイルします |
+| `PharPathLeakException` | DIスクリプトに、ビルドしたマシンのパスが含まれている。モジュールが`__DIR__`から作ったパスなど。`$this->appMeta->appDir`から作ります（[注意点](#caveat)） |
 | `PharImportOutsideTreeException` | インポートしたアプリケーションが、アプリケーションディレクトリの外にある |
 | `PharEntryNotFoundException` | `public/index.php`がない。別のファイルをエントリにする場合は`phar()`の引数で指定します |
-| `PharEntryNotPackedException` | エントリに指定したファイルがアーカイブに含まれない。アプリケーションルート直下のファイルで含まれるのは`preload.php`だけです |
+| `PharEntryNotPackedException` | エントリに指定したファイルがアーカイブに含まれない。アプリケーションルート直下のファイルで含まれるのは`preload.php`と`autoload.php`だけです |
 | `PharStaleOutputException` | 出力先に前回のアーカイブが残っていて、削除できなかった |
 | `PharSymlinkedDirectoryException` | アプリケーションディレクトリ内にシンボリックリンクのディレクトリがあり、`Phar`に追加できない |
 
