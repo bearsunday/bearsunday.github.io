@@ -155,6 +155,8 @@ class Dashboard extends ResourceObject
 }
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 開発環境では`bin/app.php`で同期実行してデバッグし、本番環境では`bin/async.php`から起動して並列実行に切り替えます。
 
 ## なぜコード変更なしで動くのか

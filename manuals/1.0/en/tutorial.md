@@ -700,6 +700,8 @@ class Index extends ResourceObject
 }
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 The page resource class is essentially the same as the app resource class, just with different locations and roles.
 Linking with `_self` copies the `app://self/weekday` resource onto itself.
 

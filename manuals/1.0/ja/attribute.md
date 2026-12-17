@@ -30,6 +30,8 @@ public function setLogger(LoggerInterface $logger)
 public function onGet(string $date): self
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ## 引数に適用
 
 アノテーションはメソッドにしか適用できず引数名を名前で指定する必要があるものがありましたが、PHP8では直接、引数のアトリビュートで指定できます。

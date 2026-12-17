@@ -28,6 +28,8 @@ public function setLogger(LoggerInterface $logger)
 public function onGet(string $date): self
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 ## Apply to parameters
 
 While some annotations can only be applied to methods and require the argument names to be specified by name, the

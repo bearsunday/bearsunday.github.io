@@ -41,6 +41,8 @@ class Index extends ResourceObject
 }
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ### #[Link]
 
 他のリソースの状態を変えるときに`#[Link]`で示された次のアクションを`href()`（ハイパーリファレンス）を使って辿ります。

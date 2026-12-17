@@ -48,4 +48,6 @@ Modules are provided for using the database. They are all independent libraries 
 public function onGet(string $id): static
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 ----

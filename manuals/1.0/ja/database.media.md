@@ -355,6 +355,8 @@ interface TodoList
 }
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 `count()`で件数、`getNbPages()`で総ページ数が取得でき、ページ番号で配列アクセスをするとページオブジェクトが取得できます。`PagesInterface`はSQL遅延実行オブジェクトです。
 
 ```php

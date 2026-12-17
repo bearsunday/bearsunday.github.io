@@ -99,6 +99,8 @@ or
 $this->body['_embedded']['todos'] = $this->resource->uri('app://self/todos');
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 ## API document service
 
 The API server can also be an API document server. It solves problems such as the time required to create the API document, deviation from actual API, verification, maintenance.

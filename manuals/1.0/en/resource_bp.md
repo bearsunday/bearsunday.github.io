@@ -42,6 +42,8 @@ class Index extends ResourceObject
 }
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 ### #[Link]
 
 The next action indicated by `#[Link]` when changing the state of another resource is traced using `href()` (hyper reference).

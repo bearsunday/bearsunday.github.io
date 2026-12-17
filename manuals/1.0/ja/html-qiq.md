@@ -84,6 +84,8 @@ public function onGet(int $page = 1): static
 {% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 宣言していないrelを読むと`LinkException`になります。
 
 ## カスタムヘルパー

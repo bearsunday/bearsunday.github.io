@@ -14,7 +14,7 @@ Resources can be linked to other resources. There are two types of links: extern
 
 ## Out-bound links
 
-Specify links by `rel` (relation) and `href` of the link name. The `href` can be a regular URI or [RFC6570 URI template](https://github.com/ioseb/uri-template).
+Specify links by `rel` (relation) and `href` of the link name. The `href` can be a regular URI or [RFC6570 URI template](https://github.com/ioseb/uri-template) (see [URI Template](uri_template.html) for the notation).
 
 ```php?start_inline
     #[Link rel: 'profile', href: '/profile{?id}']

@@ -83,6 +83,8 @@ public function onGet(int $page = 1): static
 {% raw %}<a href="{{h $_link['next']['href'] }}">{{h $_link['next']['title'] }}</a>{% endraw %}
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 Reading a rel that is not declared throws `LinkException`.
 
 ## Custom helper

@@ -92,6 +92,8 @@ public function onGet(string $status): static
 $this->body['_embedded']['todos'] = $this->resource->uri('app://self/todos');
 ```
 
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
+
 ## APIドキュメント
 
 Curiesが設定されたAPIサーバーをAPIドキュメントサーバーとして使用できます。これにより、APIドキュメントの作成の手間や、実際のAPIとの整合性の問題、検証やメンテナンスといった課題を解決できます。

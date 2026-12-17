@@ -155,6 +155,8 @@ class Dashboard extends ResourceObject
 }
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 In development, run synchronously via `bin/app.php` for debugging; in production, switch to parallel execution by starting from `bin/async.php`.
 
 ## Why no code change is needed

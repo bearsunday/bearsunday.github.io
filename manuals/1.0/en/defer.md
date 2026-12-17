@@ -92,6 +92,8 @@ class Article extends ResourceObject
 }
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 The method contains no code that invokes the follow-up work. `#[Defer]` is a *declaration* that references `#[Link]`; the framework triggers the follow-up. The transition stays hypermedia-driven and surfaces in ALPS as a deferred transition.
 
 ### The follow-up resources are ordinary resources

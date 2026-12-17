@@ -355,6 +355,8 @@ interface TodoList
 }
 ```
 
+See [URI Template](uri_template.html) for the notation.
+
 You can get the count with `count()`, the number of pages with `getNbPages()`, and get page objects with array access by page number. `PagesInterface` is a SQL lazy execution object.
 
 ```php

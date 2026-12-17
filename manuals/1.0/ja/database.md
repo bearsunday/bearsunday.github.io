@@ -49,3 +49,5 @@ permalink: /manuals/1.0/ja/database.html
 #[Embed(rel: 'orders', src: 'query://self/user_orders{?id}')]
 public function onGet(string $id): static
 ```
+
+URIテンプレートの記法は[URIテンプレート](uri_template.html)を参照してください。
