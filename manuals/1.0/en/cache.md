@@ -286,7 +286,7 @@ This cache will be invalidated both server-side and CDN when `app://self/foo` is
     ['id' => '2', 'name' => 'b'],
 ]
 ```
-If you want to generate a list of dependent URI tags from a `body` associative array like the above, you can specify the URI template with the `fromAssoc()` method.
+If you want to generate a list of dependent URI tags from a `body` associative array like the above, you can specify the [URI template](uri_template.html) with the `fromAssoc()` method.
 
 ```php
 $this->headers[Header::SURROGATE_KEY] = $this->uriTag->fromAssoc(

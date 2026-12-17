@@ -288,7 +288,7 @@ $this->headers[Header::SURROGATE_KEY] = ($this->uriTag)(new Uri('app://self/foo'
 ]
 ```
 
-上記のような`body`連想配列から、依存するURIタグリストを生成する場合は`fromAssoc()`メソッドでURIテンプレートを指定します：
+上記のような`body`連想配列から、依存するURIタグリストを生成する場合は`fromAssoc()`メソッドで[URIテンプレート](uri_template.html)を指定します：
 
 ```php
 $this->headers[Header::SURROGATE_KEY] = $this->uriTag->fromAssoc(
