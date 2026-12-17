@@ -47,4 +47,4 @@ BEARでよく使うのは`{x}`と`{?x}`です。値がないかもしれない�
 
 ## 値がないときのPurgeとRefresh
 
-BEAR.QueryRepositoryの次のリリース（[#363](https://github.com/bearsunday/BEAR.QueryRepository/pull/363)）から、`#[Purge]`と`#[Refresh]`の変数が`{x}`または`{+x}`で、bodyにもリクエストにも値がないとき、書き込みの後に`PurgeNotExpandable`がスローされます。値をbodyに入れるか、`{?key}`と書きます。`{?key}`は値がなければURIから消えます。
+BEAR.QueryRepository 1.22.0（[#363](https://github.com/bearsunday/BEAR.QueryRepository/pull/363)）から、`#[Purge]`と`#[Refresh]`の変数が`{x}`または`{+x}`で、bodyにもリクエストにも値がないとき、書き込みの後に`PurgeNotExpandable`がスローされます。値をbodyに入れるか、`{?key}`と書きます。`{?key}`は値がなければURIから消えます。

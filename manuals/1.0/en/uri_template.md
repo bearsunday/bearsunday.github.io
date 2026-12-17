@@ -47,4 +47,4 @@ Variables separated by commas, as in `{?x,y}`, form a query from the ones that h
 
 ## Purge and Refresh without a value
 
-From the next BEAR.QueryRepository release ([#363](https://github.com/bearsunday/BEAR.QueryRepository/pull/363)), a `#[Purge]` or `#[Refresh]` variable written as `{x}` or `{+x}` with no value in the body or the request throws `PurgeNotExpandable` after the write. Set the value in the body, or write `{?key}`, which disappears from the URI when it has no value.
+From BEAR.QueryRepository 1.22.0 ([#363](https://github.com/bearsunday/BEAR.QueryRepository/pull/363)), a `#[Purge]` or `#[Refresh]` variable written as `{x}` or `{+x}` with no value in the body or the request throws `PurgeNotExpandable` after the write. Set the value in the body, or write `{?key}`, which disappears from the URI when it has no value.
