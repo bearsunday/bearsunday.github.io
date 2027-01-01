@@ -63,6 +63,10 @@ HTTPメソッドに対応して実行されるPHPメソッドの名前と渡さ�
 * `application/x-www-form-urlencoded` // param1=one&param2=two
 * `application/json` // {"param1": "one", "param2": "one"} (POSTの時は標準入力の値が使われます）
 
+GETとHEAD以外のメソッドは、クエリー（`?id=1`）の値を受け取りません。値の出所がメソッドだけで決まるので、「`$id`はクエリーから、`$title`はボディから」と引数ごとに属性で指定する必要がありません。フォームには、`id`も含めて全ての値を入れます。
+
+書き換える対象をURIで示したいときは、`DELETE /blog/1`のようにパスに置きます。パスの値は後述のAuraルーターを使うと全てのメソッドで受け取れ、ボディに同じ名前の値があってもパスの値が渡されます。
+
 PHPマニュアルの[PUT メソッドのサポート](https://www.php.net/manual/ja/features.file-upload.put-method.php)もご覧ください。
 
 ## メソッドオーバーライド

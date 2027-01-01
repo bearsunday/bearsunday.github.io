@@ -23,7 +23,7 @@ class Index extends ResourceObject
 
 ## Parameter Names
 
-Web APIs often use snake_case (`user_id`), while PHP code uses camelCase (`$userId`). BEAR.Sunday bridges the two, so each side keeps its own convention.
+Web APIs often use snake_case (`user_id`), while PHP code uses camelCase (`$userId`). BEAR.Sunday converts the names, so each side keeps its own convention.
 
 ```php
 class User extends ResourceObject

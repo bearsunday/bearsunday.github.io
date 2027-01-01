@@ -23,7 +23,7 @@ class Index extends ResourceObject
 
 ## パラメーターの名前
 
-Web APIではスネークケース（`user_id`）、PHPではキャメルケース（`$userId`）の命名が多く使われます。この違いはBEAR.Sundayが引き受けるので、それぞれの慣習のまま書けます。
+Web APIではスネークケース（`user_id`）、PHPではキャメルケース（`$userId`）の命名が多く使われます。BEAR.Sundayが名前を変換するので、それぞれの慣習のまま書けます。
 
 ```php
 class User extends ResourceObject
