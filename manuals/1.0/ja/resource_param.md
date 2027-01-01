@@ -21,6 +21,20 @@ class Index extends ResourceObject
         // ....
 ```
 
+## パラメーターの名前
+
+Web APIではスネークケース（`user_id`）、PHPではキャメルケース（`$userId`）の命名が多く使われます。BEAR.Sundayが名前を変換するので、それぞれの慣習のまま書けます。
+
+```php
+class User extends ResourceObject
+{
+    public function onGet(int $userId): static // ?user_id=1 でも ?userId=1 でも受け取れる
+    {
+        // ....
+```
+
+引数と同じ名前の値があればそれを渡し、なければスネークケースにした名前の値を渡します。
+
 ## パラメーターの型
 
 ### スカラーパラメーター

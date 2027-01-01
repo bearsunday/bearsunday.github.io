@@ -66,6 +66,10 @@ There are two media types available for request:
  * `application/x-www-form-urlencoded` // param1=one&param2=two
  * `application/json` // {"param1": "one", "param2": "one"}
 
+Methods other than GET and HEAD do not receive values from the query (`?id=1`). The method alone decides where the values come from, so no argument needs an attribute saying "`$id` comes from the query, `$title` from the body". Put every value in the form, `id` included.
+
+To name the target of a write in the URI, put it in the path, as in `DELETE /blog/1`. With the Aura router described below, every method receives the values in the path, and a path value takes precedence over a body value with the same name.
+
 Please also see the [PUT method support](http://php.net/manual/en/features.file-upload.put-method.php) of the PHP manual.
 
 ## Method Override

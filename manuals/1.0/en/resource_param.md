@@ -21,6 +21,20 @@ class Index extends ResourceObject
         // ....
 ```
 
+## Parameter Names
+
+Web APIs often use snake_case (`user_id`), while PHP code uses camelCase (`$userId`). BEAR.Sunday converts the names, so each side keeps its own convention.
+
+```php
+class User extends ResourceObject
+{
+    public function onGet(int $userId): static // receives both ?user_id=1 and ?userId=1
+    {
+        // ....
+```
+
+A value with the same name as the argument is passed first. Without one, the value under the snake_case form of the name is passed.
+
 ## Parameter Types
 
 ### Scalar Parameters
