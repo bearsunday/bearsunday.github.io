@@ -519,7 +519,7 @@ class News extends ResourceObject
     ): static {
 ```
 
-When clients specify values, those values take precedence and bound values become invalid. This is useful for testing.
+A value passed in the request under the same name is not used for a bound parameter. When the superglobal does not have the key, the default value of the parameter is used; without a default value, a `ParameterException` is thrown. In tests, set the value in the superglobal.
 
 ## Resource Binding
 
@@ -531,7 +531,7 @@ use BEAR\Resource\Annotation\ResourceParam;
 class News extends ResourceObject
 {
     public function onGet(
-        #[ResourceParam('app://self//login#nickname')] string $name
+        #[ResourceParam('app://self/login#nickname')] string $name
     ): static {
 ```
 
