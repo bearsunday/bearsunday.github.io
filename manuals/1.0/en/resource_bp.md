@@ -115,7 +115,7 @@ class User extends ResourceObject
         private readonly ResourceInterface $resource
     )
 
-    #[ResourceParam(param: 'name', uri: 'app://self//login-user#nickname')]
+    #[ResourceParam(param: 'name', uri: 'app://self/login-user#nickname')]
     public function onGet(string $id, string $name): static
     {
         $this->body = [
@@ -129,7 +129,7 @@ class User extends ResourceObject
 // Best
 class User extends ResourceObject
 {
-    #[ResourceParam(param: 'name', uri: 'app://self//login-user#nickname')]
+    #[ResourceParam(param: 'name', uri: 'app://self/login-user#nickname')]
     #[Embed(rel: 'profile', src: 'app://self/profile')]
     public function onGet(string $id, string $name): static
     {

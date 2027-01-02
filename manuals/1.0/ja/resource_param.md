@@ -515,7 +515,7 @@ class News extends ResourceObject
     ): static {
 ```
 
-クライアントが値を指定した時は指定した値が優先され、束縛した値は無効になります。テストの時に便利です。
+束縛した引数に、リクエストで同じ名前の値を渡しても使われません。キーがスーパーグローバルに無い時は引数のデフォルト値が使われ、デフォルト値も無い時は`ParameterException`になります。テストではスーパーグローバルに値を用意します。
 
 ## リソース束縛
 
@@ -527,7 +527,7 @@ use BEAR\Resource\Annotation\ResourceParam;
 class News extends ResourceObject
 {
     public function onGet(
-        #[ResourceParam('app://self//login#nickname')] string $name
+        #[ResourceParam('app://self/login#nickname')] string $name
     ): static {
 ```
 
